@@ -1,0 +1,18 @@
+/* CSS tuy bien cho cac the trang thai tren ThingsBoard Dashboard (TV 4) */
+.sr-badge-online {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #10b981;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 700;
+}
+
+.sr-badge-offline {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #ef4444;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 700;
+}

@@ -1,0 +1,13 @@
+{
+  "_comment": "TV 4: Export Dashboard hoan chinh tu ThingsBoard UI ghi de file nay vao Ngay 5.",
+  "title": "SmartRoom Mini - Dashboard Giam sat & Dieu khien",
+  "timezone": "Asia/Ho_Chi_Minh (UTC+7)",
+  "widgets_planned": [
+    "1. The chi so live: Nhiet do (C), Do am (%RH), Anh sang (%), Chuyen dong (PIR)",
+    "2. Bieu do chuoi thoi gian 24h (co gioi han diem limit=100, UTC+7)",
+    "3. 4 Cong tac RPC 2 chieu: Den, Quat, Away Mode, Auto Mode (doc trang thai that tu Client Attributes)",
+    "4. Form chinh nguong tu xa (Shared Attributes: temp_fan_on, temp_fan_off, temp_alarm, light_th, timeout_s)",
+    "5. Bang canh bao Alarm (hien thi MAJOR/CRITICAL, ho tro Ack & Clear)",
+    "6. The trang thai thiet bi Online / Offline & so goi tin dang cho gui bu"
+  ]
+}

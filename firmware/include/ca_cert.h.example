@@ -1,0 +1,18 @@
+#ifndef SMARTROOM_CA_CERT_H
+#define SMARTROOM_CA_CERT_H
+
+#include <pgmspace.h>
+
+// =========================================================================
+// Copy file nay thanh firmware/include/ca_cert.h va dan noi dung file
+// backend/certs/ca.crt (do TV 3 sinh bang gen_certs.ps1) vao giua EOF.
+// TUYET DOI KHONG dung client.setInsecure()!
+// =========================================================================
+
+static const char ROOT_CA_CERT[] PROGMEM = R"EOF(
+-----BEGIN CERTIFICATE-----
+PASTE_YOUR_CA_CERTIFICATE_PEM_HERE
+-----END CERTIFICATE-----
+)EOF";
+
+#endif // SMARTROOM_CA_CERT_H

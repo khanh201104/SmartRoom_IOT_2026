@@ -1,0 +1,38 @@
+# === Secrets & Environment (TUYET DOI KHONG COMMIT) ===
+.env
+*.env
+!*.env.example
+firmware/include/secrets.h
+firmware/include/ca_cert.h
+backend/certs/*.key
+backend/certs/*.crt
+backend/certs/*.pem
+backend/certs/*.srl
+backend/certs/*.csr
+
+# === Docker / ThingsBoard runtime data ===
+tb-data/
+tb-logs/
+backend/thingsboard/data/
+
+# === PlatformIO / Arduino / C++ build artifacts ===
+.pio/
+.pioenvs/
+.piolibdeps/
+*.elf
+*.bin
+*.hex
+
+# === Python ===
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# === IDE & OS ===
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.pptx

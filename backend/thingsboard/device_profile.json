@@ -1,0 +1,19 @@
+{
+  "_comment": "TV 3: Export Device Profile thuc te tu ThingsBoard UI (SmartRoom_Profile) de ghi de file nay.",
+  "name": "SmartRoom_Profile",
+  "type": "DEFAULT",
+  "transportType": "MQTT",
+  "inactivityTimeoutSeconds": 20,
+  "alarms": [
+    {
+      "alarmType": "Overheat",
+      "severity": "MAJOR",
+      "condition": "temp > 38"
+    },
+    {
+      "alarmType": "Intrusion",
+      "severity": "CRITICAL",
+      "condition": "away_mode == true && motion == 1"
+    }
+  ]
+}

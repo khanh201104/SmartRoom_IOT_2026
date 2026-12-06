@@ -1,0 +1,11 @@
+{
+  "_comment": "TV 3: Export Rule Chain (SmartRoom Root Rule Chain) tu ThingsBoard UI ghi de file nay vao Ngay 5.",
+  "name": "SmartRoom Root Rule Chain",
+  "nodes_planned": [
+    "Filter Script: loai bo JSON loi hoac temp < -20 || temp > 100",
+    "Save Timeseries (luu >= 30 ngay)",
+    "Save Client Attributes (light_on, fan_on, away_mode, auto_mode)",
+    "Alarm Node 1: Overheat (> 38C -> MAJOR, <= 35C -> Clear)",
+    "Alarm Node 2: Intrusion (away_mode && motion == 1 -> CRITICAL)"
+  ]
+}

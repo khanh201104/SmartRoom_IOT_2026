@@ -1,0 +1,26 @@
+services:
+  thingsboard:
+    image: thingsboard/tb-postgres:latest
+    container_name: smartroom_thingsboard
+    restart: unless-stopped
+    ports:
+      - "${TB_HTTP_PORT:-8080}:9090"
+      - "${TB_MQTT_PORT:-1883}:1883"
+      - "${TB_MQTTS_PORT:-8883}:8883"
+    environment:
+      - TB_QUEUE_TYPE=in-memory
+      - SQL_TTL_TS_TS_KEY_VALUE_TTL=${SQL_TTL_TS_TS_KEY_VALUE_TTL:-2592000}
+      # Bo comment 4 dong duoi sau khi chay backend/certs/gen_certs.ps1 de bat MQTTS 8883:
+      # - MQTT_SSL_ENABLED=true
+      # - MQTT_SSL_BIND_PORT=8883
+      # - MQTT_SSL_CREDENTIALS_TYPE=PEM
+      # - MQTT_SSL_PEM_CERT=/certs/server.crt
+      # - MQTT_SSL_PEM_KEY=/certs/server.key
+    volumes:
+      - tb-data:/data
+      - tb-logs:/var/log/thingsboard
+      - ./backend/certs:/certs:ro
+
+volumes:
+  tb-data:
+  tb-logs:
