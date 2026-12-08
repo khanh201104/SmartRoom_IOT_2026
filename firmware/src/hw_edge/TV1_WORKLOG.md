@@ -172,6 +172,20 @@ Giao tiếp với TV 2 qua biến dùng chung `g_ctx` (`SystemContext` trong `st
   - Module LDR phải cấp **3.3 V**, không cấp 5 V: chân AO có thể lên tới VCC, mà ADC ESP32 chỉ đo tới ~3.3 V (quá áp có thể hỏng chân).
   - LCD I2C cấp 5 V có điện trở kéo lên SDA/SCL lên 5 V; thực tế đa số chạy được với ESP32, nhưng nếu muốn an toàn tuyệt đối thì dùng module chuyển mức hoặc tháo trở kéo lên trên backpack.
   - Relay cấp 5 V từ VIN; IN kích bằng 3.3 V của ESP32 — module có opto nên thường nhận được, nếu relay không đóng thì thử jumper L/H hoặc đo lại.
+### Git — đẩy code lên nhánh cá nhân (2026-12-08)
+Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, chỉ push `feat/tv1-hw-edge` (không đụng `dev`/`main`); khi xong và đã chạy Wokwi mới mở PR vào `dev` cho TV 3 duyệt.
+
+| Commit | Nội dung |
+|---|---|
+| `c8c06e6` | Còi kích mức thấp + chống dội 2 nút |
+| `bf73ccf` | Hoàn thiện 4 luật tự động tại biên |
+| `3b9d36a` | Cảm biến: chiều LDR, kiểm tra DHT22, log Serial |
+| `e5abdd3` | LCD 16 cột không chớp |
+| `213b7fb` | Sơ đồ Wokwi theo mạch thật |
+| `a729358` | Nhật ký + prompt cài đặt |
+
+**[ĐÃ KIỂM]** `git push origin feat/tv1-hw-edge`: `eddc999..a729358`. Chưa mở PR.
+
 ### Bước 7 — Kịch bản test 4 luật + danh sách ảnh `screenshots/` — CHƯA LÀM
 
 ---
