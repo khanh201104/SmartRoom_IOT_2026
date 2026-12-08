@@ -4,6 +4,20 @@
 > Mục đích: ghi lại từng bước làm, lý do kỹ thuật, lỗi gặp phải và cách sửa — dùng để ôn và trả lời khi bảo vệ đồ án.
 > Nhánh: `feat/tv1-hw-edge` → PR vào `dev` (TV 3 duyệt).
 
+## Trạng thái hiện tại (cập nhật 2026-12-08)
+
+| Bước | Trạng thái |
+|---|---|
+| 0. Khảo sát repo | ✅ Xong |
+| 1. Cài PlatformIO + Wokwi, `pio run` | ⏳ **Chờ Dũng cài** (dùng `firmware/wokwi/PROMPT_CAI_DAT.md`) |
+| 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
+| 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
+| 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ⬜ Chưa làm |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | ⬜ Chờ đồ về |
+| 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ⬜ Sau khi build + Wokwi chạy được; phải hỏi Dũng trước |
+
+**Việc tiếp theo:** nhận kết quả `pio run` + Wokwi từ Dũng → sửa lỗi build/tên chân nếu có → làm bước 7.
+
 Ký hiệu bằng chứng: **[ĐÃ KIỂM]** = đã chạy/đọc thấy; **[SUY RA]** = suy luận từ bằng chứng; **[CHƯA KIỂM]** = chưa chạy được.
 
 ---
