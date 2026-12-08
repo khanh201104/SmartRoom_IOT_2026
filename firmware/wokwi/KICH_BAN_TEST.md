@@ -21,6 +21,20 @@ khoảng **10 lux → L ≈ 17 %** (tối, dưới ngưỡng 40 %); **≥ 100 lu
 
 Đầu ra cần quan sát: **LED xanh lá = Đèn** (GPIO26 + relay 1), **LED đỏ = Quạt** (GPIO25 + relay 2), **còi** (GPIO18, kích mức thấp, có tiếng + biểu tượng âm thanh), **LCD**, **Serial Monitor**.
 
+## Mỗi test ứng với chức năng gì của người dùng cuối
+
+| Test | Tình huống thật của người dùng | Chức năng hệ thống chứng minh |
+|---|---|---|
+| TC0 | Cắm điện cho hệ thống, còi không kêu bậy, LCD báo trạng thái | Khởi động an toàn |
+| TC1 | Liếc LCD biết ngay phòng bao nhiêu độ, ẩm, sáng | Giám sát môi trường tại chỗ |
+| TC2 | Tối đi vào phòng đèn tự sáng; ra khỏi phòng 1 phút đèn tự tắt (tiết kiệm điện); ban ngày vào phòng đèn không bật vô ích | Đèn tự động (luật 1) |
+| TC3 | Muốn ngủ nên tắt đèn bằng công tắc, dù vẫn nằm trong phòng (PIR còn thấy người) → đèn không tự bật lại làm phiền | Người dùng được ưu tiên hơn luật (manual override) |
+| TC4 | Trưa nóng quạt tự chạy, mát thì tự tắt, nhiệt độ dao động quanh ngưỡng quạt không bật/tắt liên tục | Quạt tự động có vùng trễ (luật 2) |
+| TC5 | Thấy hơi nóng dù chưa tới ngưỡng → bật quạt bằng nút | Điều khiển tay tại chỗ |
+| TC6 | Phòng quá nóng (chập điện, nắng gắt) → còi báo + quạt chạy; người có mặt giữ nút tắt còi nhưng quạt vẫn chạy cho an toàn | Cảnh báo quá nhiệt (luật 4) |
+| TC7 | Đi vắng, bật Away Mode trên điện thoại; có người lạ vào → còi hú + Web báo động | Chống trộm (luật 3) — cần Web |
+| Tất cả | Rớt Wi-Fi mà phòng vẫn tự vận hành bình thường | Edge Mode |
+
 ## Các kịch bản
 
 ### TC0 — Khởi động
