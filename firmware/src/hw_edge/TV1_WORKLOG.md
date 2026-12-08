@@ -296,3 +296,18 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 13. **Sao LDR cấp 3.3 V còn PIR, relay cấp 5 V?** — AO của LDR đi thẳng vào ADC (tối đa ~3.3 V) nên nguồn module phải 3.3 V. PIR HC-SR501 cần ≥ 4.5 V để chạy nhưng chân OUT ra 3.3 V; relay cần 5 V để hút cuộn dây, còn tín hiệu IN đi qua opto nên kích được bằng 3.3 V.
 14. **Còi kích mức thấp nối trong Wokwi thế nào?** — Chân + lên 3V3, chân − vào GPIO18; GPIO18 = LOW thì có chênh áp → kêu, HIGH thì hai đầu bằng nhau → im.
 15. **An toàn điện?** — Toàn bộ tải 5 V DC, relay có opto cách ly, không nối điện lưới 220 V.
+16. **Người ngồi im làm việc / đang ngủ thì đèn có tắt nhầm, bật lại không?** — Có, đây là giới hạn của PIR: nó đo *chuyển động*, không đo *sự có mặt*; hệ thống coi "có chuyển động trong 60 s gần nhất" là có người. Hiện xử lý bằng: chỉnh `timeout_s` từ Web theo loại phòng (hành lang 60 s, phòng làm việc 5–15 phút), tắt Auto Mode khi đi ngủ. Hướng phát triển ở §7.
+
+---
+
+## 7. Hạn chế đã biết & hướng phát triển
+
+> Quyết định 2026-12-08: BTL 2 tín chỉ, mục tiêu là **demo hoàn chỉnh trước thứ Năm 17/12/2026**. Các điểm dưới đây **không sửa trong giai đoạn này**, chỉ ghi lại làm hướng phát triển.
+
+| # | Hạn chế | Nguyên nhân | Cách xử lý hiện có | Hướng phát triển |
+|---|---|---|---|---|
+| 1 | Ngồi im làm việc > 60 s → đèn tự tắt dù có người | PIR chỉ phát hiện chuyển động; timeout 60 s là "đại diện" cho sự có mặt | Tăng `timeout_s` từ Web (phòng làm việc 5–15 phút); vẫy tay đèn bật lại | Cảm biến radar mmWave (vd HLK-LD2410) phát hiện cả hơi thở; LCD/còi báo trước khi tắt; tự tăng timeout sau lần tắt nhầm |
+| 2 | Tắt đèn bằng tay để ngủ → sau 120 s trở mình đèn bật lại | Manual override hết hạn cố định 120 s | Tắt Auto Mode trên Web khi đi ngủ | Override giữ tới khi người rời phòng (120 s **và** 60 s không chuyển động) |
+| 3 | Đèn đang sáng, trời sáng dần → đèn vẫn sáng tới khi người rời phòng | Cố ý không tắt theo ánh sáng để tránh đèn chớp (đèn tự làm LDR thấy sáng) | Tắt tay | Đặt LDR xa đèn / đo ánh sáng trước khi bật đèn rồi khóa giá trị |
+| 4 | Luật 3 (chống trộm) không test được khi không có Web | `away_mode` chỉ bật qua RPC | Test ở buổi tích hợp; logic đã kiểm bằng hosttest | Thêm thao tác cục bộ (vd giữ BTN1 2 s) để bật Away Mode |
+| 5 | Tài liệu nhóm (README, đề xuất §8) chưa nêu các hạn chế trên | — | Ghi ở đây | Gợi ý TV3 thêm rủi ro "PIR nhận sai sự có mặt" vào sổ rủi ro, sửa README "60 s không có **chuyển động**" |
