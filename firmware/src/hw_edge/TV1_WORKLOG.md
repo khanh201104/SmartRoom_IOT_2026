@@ -216,6 +216,9 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 - File `firmware/wokwi/KICH_BAN_TEST.md`: TC0–TC7 (khởi động, cảm biến, luật 1 + timeout, BTN1 override, luật 2 hysteresis, BTN2 ngắn, luật 4 + giữ BTN2 tắt còi) và bảng 14 ảnh cần chụp.
 - Tất cả test chạy khi Wi-Fi chưa kết nối (LCD `OFF`) → đồng thời là minh chứng **Edge Mode**.
 - **Luật 3 không test được trên Wokwi một mình:** `away_mode` chỉ bật qua RPC `setAwayMode` (không có nút cục bộ). Logic đã kiểm bằng hosttest; ảnh chụp khi tích hợp với ThingsBoard **[CHƯA KIỂM trên Wokwi]**.
+- **TC2 (Luật 1) [ĐÃ KIỂM qua ảnh Dũng gửi, 2026-12-08]:** 10 lux → `L=16%` (raw 3413); Simulate motion → `D:ON`, LED xanh + relay 1 sáng; sau > 60 s không chuyển động → `D:OFF`. 1000 lux → `L=83%` (raw 680). Còn thiếu: ảnh "phòng sáng + có chuyển động → đèn không bật".
+- Serial trong tab Wokwi của VS Code vẫn bị bậc thang dù đã đặt `convertEol` → thêm `rfc2217ServerPort = 4000` vào `wokwi.toml` để xem Serial bằng `pio device monitor --port rfc2217://localhost:4000` (terminal Windows tự xử lý LF) **[CHƯA KIỂM]**.
+- Log của TV 2 thấy `E (...) wifi:sta is connecting, cannot set config` (gọi `WiFi.begin` khi lần kết nối trước chưa xong) và `Khong mount duoc LittleFS!` → báo Đạt, không thuộc phần TV1.
 - Quy đổi lux → L% (≈ 10 lux → 17 %, ranh giới ≈ 55 lux) là **[SUY RA]** từ mô hình LDR Wokwi (RL10 = 50 kΩ, gamma 0.7, trở 10 kΩ); kiểm lại bằng số `L=` trong Serial.
 
 ---
