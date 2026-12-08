@@ -1,0 +1,195 @@
+# Nhật ký triển khai TV1 — Phần cứng & Tự động hóa tại biên
+
+> SmartRoom Mini — IT4735 (IoT và Ứng dụng, HUST). Người phụ trách: Dũng (TV 1).
+> Mục đích: ghi lại từng bước làm, lý do kỹ thuật, lỗi gặp phải và cách sửa — dùng để ôn và trả lời khi bảo vệ đồ án.
+> Nhánh: `feat/tv1-hw-edge` → PR vào `dev` (TV 3 duyệt).
+
+Ký hiệu bằng chứng: **[ĐÃ KIỂM]** = đã chạy/đọc thấy; **[SUY RA]** = suy luận từ bằng chứng; **[CHƯA KIỂM]** = chưa chạy được.
+
+---
+
+## 1. Phạm vi của TV1
+
+| Hạng mục | File |
+|---|---|
+| Đọc cảm biến DHT22 / PIR / LDR | `firmware/src/hw_edge/sensors.cpp` |
+| Đèn / Quạt / Còi + 2 nút bấm | `firmware/src/hw_edge/actuators.cpp` |
+| LCD 16x2 I2C | `firmware/src/hw_edge/lcd_display.cpp` |
+| `hw_init`/`hw_loop`, hàm `hw_set_*` cho RPC, 4 luật tự động | `firmware/src/hw_edge/auto_edge.cpp` |
+| Mô phỏng | `firmware/wokwi/diagram.json`, `firmware/wokwi/wokwi.toml` |
+
+Chỉ đọc, không tự sửa: `firmware/include/*.h`, `firmware/src/main.cpp`, `firmware/platformio.ini` (khóa cứng, đổi phải cả nhóm duyệt), `net_mqtt/` (TV 2), `backend/`, `docs/` (TV 3), `web/` (TV 4).
+
+Giao tiếp với TV 2 qua biến dùng chung `g_ctx` (`SystemContext` trong `state.h`):
+- TV1 **ghi** `g_ctx.sensor.*` (temp, hum, light_pct, motion) và `g_ctx.device.*` (light_on, fan_on, buzzer_on…).
+- TV2 **đọc** để gửi telemetry; khi nhận RPC thì gọi `hw_set_light/fan/away/auto`, `hw_silence_buzzer`.
+- Mỗi lần trạng thái đổi: cập nhật GPIO + ghi `last_source` (`"auto"` / `"local_button"` / `"remote"`) + đặt `state_dirty = true` → TV2 đẩy Client Attributes ngay.
+
+---
+
+## 2. Phần cứng thực tế & bảng chân
+
+| Thiết bị | GPIO (macro trong `config.h`) | Ghi chú đấu nối |
+|---|---|---|
+| ESP32 DevKit V1 30 chân (CH340) + đế S-V-G | — | Logic 3.3 V, toàn bộ tải 5 V DC, **không** dùng 220 V |
+| DHT22 (3 chân, có sẵn trở kéo lên) | 4 (`PIN_DHT22`) | VCC 3.3 V |
+| PIR HC-SR501 | 27 (`PIN_PIR`) | VCC 5 V, OUT ra 3.3 V nên nối thẳng ESP32 |
+| LDR module 4 chân (LM393) | 34 (`PIN_LDR_AO`) | **Bắt buộc dùng chân AO**; GPIO34 là ADC1 |
+| LCD 1602 I2C | SDA 21 / SCL 22, địa chỉ 0x27 | Không hiện chữ → thử 0x3F, chỉnh biến trở tương phản |
+| Nút 1 — Đèn | 32 (`PIN_BTN_LIGHT`) | `INPUT_PULLUP`, nút nối xuống GND |
+| Nút 2 — Quạt / tắt còi | 33 (`PIN_BTN_FAN`) | Bấm ngắn = đảo quạt; giữ 2 s = tắt còi |
+| Đèn = Relay kênh 1 + LED xanh lá + trở 200 Ω | 26 (`PIN_LIGHT_OUT`) | Jumper relay đặt **H** (khớp `RELAY_ON_LEVEL HIGH`) |
+| Quạt = Relay kênh 2 + LED đỏ + trở 200 Ω | 25 (`PIN_FAN_OUT`) | như trên |
+| Còi chủ động | 18 (`PIN_BUZZER`) | **Kích mức THẤP**: LOW = kêu, HIGH = tắt |
+
+### Lý do chọn chân (hay bị hỏi khi bảo vệ)
+- **LDR ở GPIO34 (ADC1), không dùng ADC2:** trên ESP32, khi Wi-Fi hoạt động thì driver Wi-Fi chiếm ADC2 nên `analogRead` trên ADC2 lỗi. GPIO34 còn là chân chỉ-vào, hợp với cảm biến.
+- **Tránh chân strapping 0, 2, 12, 15:** các chân này quyết định chế độ khởi động; nối tải vào có thể làm ESP32 không boot hoặc không nạp được code.
+- **I2C 21/22:** chân I2C mặc định của ESP32 Arduino core; LCD chỉ tốn 2 dây.
+- **Nút dùng `INPUT_PULLUP`:** dùng trở kéo lên nội, không cần trở ngoài; nhả = HIGH, bấm = LOW.
+- **Trở 200 Ω cho LED:** (3.3 V − ~2.0 V) / 200 Ω ≈ 6.5 mA, nằm trong giới hạn an toàn của một chân GPIO (khuyến nghị dưới ~12 mA mỗi chân) mà LED vẫn đủ sáng. **[SUY RA]** LED xanh lá loại 3 V sẽ sáng mờ hơn LED đỏ vì sụt áp lớn hơn.
+
+---
+
+## 3. Kiến trúc chương trình
+
+- `main.cpp` (khóa cứng): `setup()` gọi `hw_init(&g_ctx)` rồi `net_init(&g_ctx)`; `loop()` gọi liên tục `hw_loop()` + `net_loop()`.
+- **Non-blocking hoàn toàn:** không dùng `delay()` trong vòng lặp; mọi chu kỳ đo bằng `millis()`:
+  - PIR: đọc mỗi vòng lặp (phản hồi tức thì).
+  - DHT22 + LDR: 2 s (`SENSOR_READ_INTERVAL_MS`) — DHT22 không đọc nhanh hơn ~2 s được.
+  - LCD: 1 s (`LCD_REFRESH_INTERVAL_MS`).
+  - Debounce: 50 ms; giữ nút: 2 s; manual override: 120 s.
+- **Lý do không dùng `delay()`:** `hw_loop` và `net_loop` chạy chung một luồng. Nếu `delay()`, MQTT không giữ được kết nối (keepalive), không nhận RPC kịp và nút bấm bị trễ.
+- Thứ tự trong `hw_loop()`: đọc cảm biến → đọc nút → chạy 4 luật → xuất GPIO → cập nhật LCD.
+
+---
+
+## 4. Bốn luật tự động tại biên (chạy cả khi mất mạng, `is_online == false`)
+
+| Luật | Điều kiện | Hành động | Ghi chú |
+|---|---|---|---|
+| 1. Đèn tự động | `auto_mode` và `motion == 1` và `light_pct < 40` | Bật đèn | Tắt sau 60 s không có chuyển động; bỏ qua khi đang manual override |
+| 2. Quạt có trễ (hysteresis) | `auto_mode` và `temp > 32` | Bật quạt | Chỉ tắt khi `temp < 30`. Khoảng 30–32 °C giữ nguyên trạng thái → tránh relay bật/tắt liên tục |
+| 3. Chống trộm | `away_mode` và `motion == 1` | Bật còi | Backend sinh Alarm CRITICAL |
+| 4. Quá nhiệt | `temp > 38` | Bật quạt + còi | Backend sinh Alarm MAJOR, tự Clear khi `temp <= 35` |
+
+**Ý nghĩa Edge Mode (điểm cộng khi bảo vệ):** logic an toàn nằm ngay trên ESP32, nên khi mất Wi-Fi/server phòng vẫn tự bật quạt và báo động; server chỉ dùng để giám sát và cấu hình ngưỡng.
+
+**Manual override:** khi người dùng bấm nút hoặc điều khiển từ Web, luật tự động tạm dừng 120 s cho thiết bị đó; nếu không, luật sẽ đảo lại ngay lựa chọn của người dùng.
+
+---
+
+## 5. Nhật ký các bước
+
+### Bước 0 — Khảo sát repo (2026-12-08) — XONG
+- **[ĐÃ KIỂM]** `feat/tv1-hw-edge` trùng `dev` tại commit khung `eddc999`; working tree sạch.
+- **[ĐÃ KIỂM]** 4 file `hw_edge/` và `diagram.json` đã có code khung; nhiệm vụ là sửa lỗi và hoàn thiện.
+- **[ĐÃ KIỂM]** PlatformIO chưa cài trên máy → build **[CHƯA KIỂM]**.
+- Tên thật trong repo: `g_ctx`, `PIN_BTN_LIGHT`, `PIN_BTN_FAN`, `PIN_LIGHT_OUT`, `PIN_FAN_OUT`, `PIN_DHT22`, `PIN_LDR_AO`, `cfg.light_dark_th`, `cfg.no_motion_timeout_s`.
+
+**Lỗi tìm thấy trong code khung:**
+
+| # | File | Lỗi | Hậu quả | Hướng sửa |
+|---|---|---|---|---|
+| 1 | `actuators.cpp` | Còi coi HIGH = kêu, khởi tạo LOW | Còi kích mức thấp sẽ **hú ngay khi bật nguồn** | Hằng số `BUZZER_ON_LEVEL LOW`; ghi HIGH ngay sau `pinMode` |
+| 2 | `auto_edge.cpp` | Tắt còi xong, vòng sau luật 3/4 bật lại | Nút/RPC "tắt còi" vô tác dụng khi điều kiện còn | Cờ "đã tắt tay", xóa khi hết điều kiện báo động |
+| 3 | `auto_edge.cpp` | Còi không tự tắt khi hết điều kiện | Còi kêu mãi | Tắt khi hết xâm nhập / nhiệt độ hạ |
+| 4 | `auto_edge.cpp` | Luật 1 tắt đèn ngay khi `!is_dark` | Đèn sáng → LDR thấy sáng → tắt → tối → bật (dao động) | Chỉ tắt theo timeout không có người |
+| 5 | `auto_edge.cpp` | So sánh `now > until_ms` | Sai khi `millis()` tràn số (~49.7 ngày) | Dùng phép trừ `(long)(now - until) >= 0` |
+| 6 | `auto_edge.cpp` | `source = "auto_alarm"/"auto_overheat"` | Trái hợp đồng (`auto`/`local_button`/`remote`) | Đổi về `"auto"` |
+| 7 | `actuators.cpp` | Nút 2 chưa debounce đúng | Rung phím làm sai thời điểm giữ 2 s | Máy trạng thái debounce chung cho 2 nút |
+| 8 | `lcd_display.cpp` | Dòng in ngắn hơn 16 ký tự, không đệm | Ký tự cũ còn sót trên LCD | Luôn in đủ 16 ký tự (đệm khoảng trắng) |
+| 9 | `lcd_display.cpp` | Đặc tả `T:29.4C H:64% L:35%` dài 19 ký tự | Không vừa LCD 16 cột | Rút gọn định dạng (chờ chốt) |
+| 10 | `sensors.cpp` | Chiều LDR cố định | **[SUY RA]** Module thật (sáng → AO thấp) và Wokwi có thể ngược chiều nhau | Hằng số đảo chiều trong `sensors.cpp` |
+| 11 | `diagram.json` | Thiếu relay, LED sai màu/trở, còi nối kích mức cao, board DevKit-C | Mô phỏng không khớp mạch thật | Vẽ lại theo bảng §2 |
+
+**Quyết định (2026-12-08):**
+- [x] Còi: chỉ đảo logic (LOW = kêu) bằng hằng số cục bộ `BUZZER_ON_LEVEL`/`BUZZER_OFF_LEVEL` trong `actuators.cpp`, có `#ifndef` để sau này nhóm chuyển vào `config.h` nếu muốn.
+- [x] LCD: dòng 1 `T:29.4 H:64 L:35`, dòng 2 `D:ON  Q:OFF  ONL` (hoặc `OFF` khi mất mạng).
+
+### Bước 1 — Cài công cụ & build mốc — CHƯA LÀM
+- [ ] Cài extension PlatformIO IDE + Wokwi Simulator (VS Code) hoặc `pip install platformio`.
+- [ ] Copy `secrets.h.example` → `secrets.h`, `ca_cert.h.example` → `ca_cert.h` (không commit).
+- [ ] `cd firmware; pio run` → ghi kết quả vào đây.
+
+### Bước 2 — `actuators.cpp` — XONG (2026-12-08)
+- Còi kích mức thấp: `BUZZER_ON_LEVEL = LOW`. Trong `actuators_init()` ghi HIGH **trước và ngay sau** `pinMode(OUTPUT)` → không hú lúc khởi động.
+- `hw_init()` gọi `actuators_init()` **đầu tiên** (trước DHT/LCD) để còi về trạng thái im sớm nhất.
+- Viết lại 2 nút bằng một hàm debounce chung `button_update()`: chỉ nhận mức mới khi tín hiệu thô ổn định ≥ 50 ms.
+- Nút 2: nhả trước 2 s = bấm ngắn (đảo quạt); giữ đủ 2 s = tắt còi **ngay khi đang giữ**, lúc nhả không đảo quạt.
+- Lỗi đã sửa: #1, #7.
+
+### Bước 3 — `auto_edge.cpp` — XONG (2026-12-08)
+- **Còi theo "đợt báo động":** cờ `g_alarm_silenced` bật khi người dùng tắt còi (nút giữ 2 s / RPC `silenceBuzzer`), chỉ xóa khi hết điều kiện báo động → tắt còi có tác dụng thật, đợt sau vẫn kêu lại.
+- **Còi tự tắt** khi hết xâm nhập (`motion == 0` hoặc tắt away) và khi hết quá nhiệt — khớp cách backend tự Clear Alarm.
+- **Quá nhiệt có trễ 38/35 °C** (`OVERHEAT_CLEAR_DELTA_C = 3`), khớp backend (Clear khi `temp <= 35`); quá nhiệt ép bật quạt kể cả khi đang manual override (ưu tiên an toàn).
+- Luật 1 chỉ tắt đèn theo timeout 60 s, bỏ điều kiện `!is_dark` (tránh dao động đèn ↔ LDR).
+- Hàm `time_reached()` so sánh bằng phép trừ → đúng khi `millis()` tràn.
+- `last_source` chỉ dùng `"auto"`, `"local_button"`, `"remote"` đúng hợp đồng.
+- Lỗi đã sửa: #2, #3, #4, #5, #6.
+
+### Bước 4 — `sensors.cpp` — XONG (2026-12-08)
+- Hằng số `LDR_BRIGHT_IS_LOW_VOLTAGE = true`: module LM393 và photoresistor Wokwi đều mắc LDR ở nửa dưới cầu phân áp → sáng nhiều thì AO thấp. **[SUY RA]** cần xác nhận lại trên Wokwi (bước 7) và mạch thật; nếu ngược thì đổi thành `false`.
+- DHT22: loại NaN và giá trị ngoài dải datasheet (−40…80 °C, 0…100 %RH).
+- Log Serial mỗi 2 s: `[TV1][SENS] T=.. H=.. L=..% (raw ..) M=..` — dùng để chụp ảnh minh chứng.
+- Lỗi đã xử lý: #10.
+
+### Bước 5 — `lcd_display.cpp` — XONG (2026-12-08)
+- Hai dòng luôn đúng 16 ký tự (`pad16()`); H và L hiển thị tối đa 99 để không tràn cột.
+- Chỉ ghi lại dòng khi nội dung đổi (so với `g_shown`) → không chớp, giảm tải I2C trong vòng lặp chung với MQTT.
+- DHT lỗi hiển thị `T:--.- H:-- L:xx`.
+- Lỗi đã sửa: #8, #9.
+
+### Kiểm thử logic trên máy tính (2026-12-08)
+- **Cách làm:** biên dịch 4 file `hw_edge/*.cpp` bằng g++ (MinGW 9.2, `-Wall -Wextra`) với các file giả lập `Arduino.h`, `DHT.h`, `Wire.h`, `LiquidCrystal_I2C.h` (giả lập GPIO, `millis()`, cảm biến, LCD), rồi chạy 34 kịch bản.
+- **[ĐÃ KIỂM] Kết quả: 34 passed, 0 failed, không có warning.** Các kịch bản gồm:
+  - Khởi động: chân còi HIGH (im), mọi đầu ra tắt.
+  - LCD: `T:25.0 H:60 L:80` / `D:OFF Q:OFF  OFF`, chuyển `ONL` khi online, `--.-` khi DHT lỗi.
+  - Luật 2: 33 °C bật; 31 °C vẫn bật (vùng trễ); 29.5 °C tắt.
+  - Luật 4: 39 °C còi + quạt; tắt còi thì không kêu lại khi vẫn 39 °C hay 36 °C; xuống 35 °C rồi lên 39 °C thì kêu lại; 34 °C còi tự tắt.
+  - Luật 3: away + có người → còi; hết chuyển động → tắt; luật 1 không bật đèn khi away.
+  - Luật 1: có người + tối → bật; phòng sáng lên không tắt đèn; tắt sau đúng 60 s không người.
+  - Nút 1 có rung phím chỉ đảo 1 lần; override 120 s chặn luật 1, hết override thì luật 1 chạy lại.
+  - Nút 2: bấm ngắn đảo quạt; giữ 2 s tắt còi và không đảo quạt.
+  - Tràn `millis()`: override không hết hạn sớm (code cũ sẽ hết hạn ngay).
+- **[CHƯA KIỂM]:** build thật bằng PlatformIO cho ESP32, chạy Wokwi, chạy trên mạch thật.
+- **Lưu ý trung thực khi bảo vệ:** đây là test logic trên PC, không thay cho test phần cứng; thời gian chạy của DHT/I2C thật không được mô phỏng.
+### Bước 5b — Comment tiếng Việt & prompt cài đặt — XONG (2026-12-08)
+- Toàn bộ comment và log Serial trong 4 file `hw_edge/*.cpp` chuyển sang **tiếng Việt không dấu** (cùng kiểu code cũ của nhóm) để đọc khi phản biện. Code giữ nguyên; **[ĐÃ KIỂM]** chạy lại test trên máy tính: 34/34 pass.
+- Log Serial mới: `[TV1][SENS] ...`, `[TV1][BTN1] Den -> ON`, `[TV1][BTN2] Quat -> ON`, `[TV1][BTN2] Giu 2s -> Tat coi`, `[TV1][LUAT4] Qua nhiet ...`, `[TV1][LUAT4] Het qua nhiet`.
+- Tạo [`firmware/wokwi/PROMPT_CAI_DAT.md`](../../wokwi/PROMPT_CAI_DAT.md): prompt tự đủ ngữ cảnh để dán vào AI bên ngoài, hướng dẫn cài PlatformIO, driver CH340, build, Wokwi VS Code / wokwi.com, nạp mạch thật. Không chứa token/mật khẩu.
+
+### Bước 6 — `diagram.json` — XONG (2026-12-08), chưa chạy thử
+- Board đổi sang `wokwi-esp32-devkit-v1` (DOIT DevKit V1 30 chân, giống mạch thật); chân ghi kiểu `D4`, `D27`, `VIN`, `GND.1`…
+- Thêm 2 `wokwi-relay-module` (relay1 ← D26, relay2 ← D25), cấp nguồn VIN (5 V). Mỗi GPIO vừa kích relay vừa nối LED qua trở 200 Ω: **Đèn = LED xanh lá**, **Quạt = LED đỏ** — đúng như mạch thật.
+- **Còi nối kiểu kích mức thấp:** chân + (`bz:2`) lên 3V3, chân − (`bz:1`) vào D18 → GPIO18 = LOW thì có dòng chạy qua còi → kêu. Mô phỏng khớp logic code.
+- DHT22 và LDR cấp **3V3**; PIR, LCD, relay cấp **VIN (5 V)**.
+- DHT22 đặt sẵn 29.4 °C / 64 % (giống ví dụ LCD trong đề).
+- Nối Serial Monitor (`TX0/RX0`).
+- **[ĐÃ KIỂM]** File JSON hợp lệ (14 linh kiện, 33 dây).
+- **[CHƯA KIỂM]** Tên chân của `wokwi-esp32-devkit-v1` và `wokwi-relay-module` viết theo hiểu biết của tôi, chưa mở Wokwi để xem. Khi chạy, nếu dây nào bị lơ lửng / báo lỗi chân thì ghi lại tên chân sai để sửa.
+- **Lưu ý mạch thật:**
+  - Module LDR phải cấp **3.3 V**, không cấp 5 V: chân AO có thể lên tới VCC, mà ADC ESP32 chỉ đo tới ~3.3 V (quá áp có thể hỏng chân).
+  - LCD I2C cấp 5 V có điện trở kéo lên SDA/SCL lên 5 V; thực tế đa số chạy được với ESP32, nhưng nếu muốn an toàn tuyệt đối thì dùng module chuyển mức hoặc tháo trở kéo lên trên backpack.
+  - Relay cấp 5 V từ VIN; IN kích bằng 3.3 V của ESP32 — module có opto nên thường nhận được, nếu relay không đóng thì thử jumper L/H hoặc đo lại.
+### Bước 7 — Kịch bản test 4 luật + danh sách ảnh `screenshots/` — CHƯA LÀM
+
+---
+
+## 6. Câu hỏi dự kiến khi bảo vệ
+
+1. **Tại sao LDR phải dùng ADC1?** — Wi-Fi chiếm ADC2 → đọc ADC2 lỗi khi đang kết nối. GPIO34 thuộc ADC1.
+2. **Tại sao không dùng `delay()`?** — Chung vòng lặp với MQTT; `delay` làm mất keepalive, trễ RPC và nút bấm. Dùng `millis()` để chia thời gian.
+3. **Hysteresis là gì, tại sao quạt cần?** — Hai ngưỡng bật/tắt khác nhau (32/30 °C). Một ngưỡng thì nhiệt độ dao động quanh ngưỡng làm relay bật/tắt liên tục, hại relay.
+4. **Debounce là gì?** — Tiếp điểm nút rung vài ms tạo nhiều xung giả; chỉ chấp nhận trạng thái mới khi ổn định ≥ 50 ms.
+5. **Mất mạng thì hệ thống ra sao?** — 4 luật chạy trên ESP32 (Edge Mode), LCD hiện `OFF`; TV2 lưu telemetry vào LittleFS và gửi bù khi có mạng.
+6. **Làm sao Web biết trạng thái thật khi bấm nút cứng?** — `state_dirty = true` + `last_source = "local_button"` → TV2 gửi Client Attributes ngay.
+7. **Còi kích mức thấp xử lý thế nào?** — Ghi HIGH ngay sau `pinMode` để không hú khi khởi động; mức kích gom vào một hằng số.
+8. **Tại sao kiểm tra `isnan()` với DHT22?** — Đọc lỗi (dây lỏng, đọc quá nhanh) trả NaN; nếu đưa NaN vào luật/telemetry sẽ bật quạt sai hoặc bị backend loại gói.
+9. **Xử lý tràn `millis()`?** — Dùng phép trừ không dấu `now - start >= interval`, luôn đúng khi tràn.
+10. **Bấm tắt còi nhưng trộm vẫn còn trong phòng thì sao?** — Còi im cho tới hết "đợt" báo động hiện tại (cờ `g_alarm_silenced`); đợt mới (hết rồi lại có điều kiện) sẽ kêu lại. Alarm trên ThingsBoard vẫn tồn tại để Web theo dõi.
+11. **Vì sao quá nhiệt tắt ở 35 °C chứ không phải 38 °C?** — Trễ 3 °C để còi/quạt không bật-tắt liên tục quanh 38 °C, và khớp ngưỡng Clear Alarm của backend.
+12. **Kiểm thử thế nào khi chưa có mạch?** — Biên dịch code biên bằng g++ với thư viện Arduino giả lập, chạy 34 kịch bản tự động; sau đó mới chạy Wokwi và mạch thật.
+13. **Sao LDR cấp 3.3 V còn PIR, relay cấp 5 V?** — AO của LDR đi thẳng vào ADC (tối đa ~3.3 V) nên nguồn module phải 3.3 V. PIR HC-SR501 cần ≥ 4.5 V để chạy nhưng chân OUT ra 3.3 V; relay cần 5 V để hút cuộn dây, còn tín hiệu IN đi qua opto nên kích được bằng 3.3 V.
+14. **Còi kích mức thấp nối trong Wokwi thế nào?** — Chân + lên 3V3, chân − vào GPIO18; GPIO18 = LOW thì có chênh áp → kêu, HIGH thì hai đầu bằng nhau → im.
+15. **An toàn điện?** — Toàn bộ tải 5 V DC, relay có opto cách ly, không nối điện lưới 220 V.
