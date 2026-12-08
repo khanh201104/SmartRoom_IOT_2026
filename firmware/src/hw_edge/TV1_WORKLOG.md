@@ -14,9 +14,9 @@
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
 | 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | ⬜ Chờ đồ về |
-| 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ⬜ Sau khi build + Wokwi chạy được; phải hỏi Dũng trước |
+| 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
-**Việc tiếp theo:** mở PR `feat/tv1-hw-edge` → `dev` (hỏi Dũng trước) → tích hợp với TV2/TV3/TV4 (TC7) → lắp mạch thật. Hạn demo: thứ Năm 17/12/2026.
+**Việc tiếp theo:** chờ TV 3 duyệt PR #2 → tích hợp với TV2/TV3/TV4 (TC7) → lắp mạch thật. Hạn demo: thứ Năm 17/12/2026.
 
 Ký hiệu bằng chứng: **[ĐÃ KIỂM]** = đã chạy/đọc thấy; **[SUY RA]** = suy luận từ bằng chứng; **[CHƯA KIỂM]** = chưa chạy được.
 
