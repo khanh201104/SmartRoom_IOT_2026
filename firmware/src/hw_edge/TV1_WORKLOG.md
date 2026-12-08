@@ -76,6 +76,60 @@ Giao tiếp với TV 2 qua biến dùng chung `g_ctx` (`SystemContext` trong `st
 - **Lý do không dùng `delay()`:** `hw_loop` và `net_loop` chạy chung một luồng. Nếu `delay()`, MQTT không giữ được kết nối (keepalive), không nhận RPC kịp và nút bấm bị trễ.
 - Thứ tự trong `hw_loop()`: đọc cảm biến → đọc nút → chạy 4 luật → xuất GPIO → cập nhật LCD.
 
+### 3.1. Bức tranh toàn dự án (để trả lời "hệ thống này giải quyết gì?")
+
+**Bài toán:** mô hình một phòng thông minh (tải 5 V DC, không đụng điện 220 V):
+1. Tự làm việc lặp lại: có người + trời tối → bật đèn; nóng → bật quạt.
+2. Bảo vệ an toàn: vắng nhà mà có người → hú còi; quá nóng → còi + quạt.
+3. Chủ nhà xem và điều khiển từ xa qua Web.
+4. Mất Internet vẫn chạy (luật nằm ngay trên ESP32).
+
+| Thành phần | Ai | Chức năng |
+|---|---|---|
+| ESP32 — phần cứng & luật tại chỗ | **TV1** | Đọc cảm biến, LCD, 2 nút, 4 luật, bật/tắt đèn/quạt/còi ("bộ não tại chỗ") |
+| ESP32 — mạng | TV2 | Wi-Fi + MQTTS 8883 (TLS, kiểm CA), telemetry 5 s, nhận RPC/ngưỡng, lưu đệm LittleFS khi mất mạng rồi gửi bù |
+| ThingsBoard (Docker) | TV3 | Lưu lịch sử ≥ 30 ngày, lọc gói sai, sinh Alarm, chuyển lệnh Web → thiết bị, đăng nhập JWT |
+| Web Dashboard | TV4 | Xem số đo + biểu đồ (UTC+7), công tắc 2 chiều, chỉnh ngưỡng, xem cảnh báo, online/offline |
+
+**Web làm được gì:**
+- Giám sát nhiệt độ/độ ẩm/ánh sáng/chuyển động mỗi 5 s + biểu đồ lịch sử.
+- Công tắc Đèn, Quạt, Away Mode, Auto Mode, Tắt còi (RPC `setLight`, `setFan`, `setAwayMode`, `setAutoMode`, `silenceBuzzer`). Công tắc **chỉ đổi màu khi ESP32 báo lại trạng thái thật** (Client Attributes, ≤ 2 s) → Web không bao giờ hiện sai.
+- Hiện `source`: `auto` / `local_button` / `remote` — biết ai vừa đổi.
+- Chỉnh ngưỡng (Shared Attributes `temp_fan_on`, `temp_fan_off`, `temp_alarm`, `light_th`, `timeout_s`).
+- Cảnh báo: **CRITICAL** = đột nhập khi Away Mode; **MAJOR** = quá nhiệt > 38 °C (tự xóa khi ≤ 35 °C).
+
+**5 luồng chính:**
+1. **Giám sát (lên):** cảm biến → TV1 ghi `g_ctx.sensor` → TV2 đóng JSON mỗi 5 s → MQTTS → ThingsBoard lọc + lưu → Web vẽ.
+2. **Tự động tại chỗ:** cảm biến → 4 luật (TV1) → GPIO → `state_dirty = true` → TV2 gửi trạng thái → Web cập nhật (`source = "auto"`).
+3. **Điều khiển từ Web (xuống rồi xác nhận lên):** Web → RPC → ThingsBoard → TV2 → `hw_set_light(..., "remote")` (TV1) → GPIO + manual override 120 s → `state_dirty` → Web mới đổi màu.
+4. **Cảnh báo:** TV1 bật còi ngay tại phòng (không chờ server); Rule Chain của TV3 xét **cùng điều kiện** trên telemetry → Alarm → Web. Còi và Alarm luôn khớp.
+5. **Edge Mode:** mất Wi-Fi → LCD `OFF`, luật + nút vẫn chạy → TV2 lưu telemetry kèm giờ UTC vào LittleFS (≤ 100 bản tin ≈ 8 phút) → có mạng gửi bù đúng mốc thời gian → biểu đồ không bị đứt.
+
+**Thứ tự ưu tiên điều khiển:** (1) An toàn — quá nhiệt ép bật quạt, luật 3/4 chạy cả khi tắt Auto; (2) Con người — nút/Web làm luật nhường 120 s; (3) Luật tự động.
+
+### 3.2. Biến dùng chung `g_ctx` (`state.h`) và biến riêng của TV1
+
+| Nhóm | Biến | Ý nghĩa |
+|---|---|---|
+| `sensor` (TV1 ghi, TV2 đọc) | `temp`, `hum`, `dht_valid` | °C, %; `dht_valid = false` khi DHT22 lỗi → luật 2/4 bỏ qua |
+| | `light_pct` | 0–100 % (100 = sáng nhất), trung bình 5 mẫu, mỗi 2 s |
+| | `motion`, `last_motion_ms` | PIR đọc mỗi vòng lặp; mốc thấy người cuối → tính 60 s tắt đèn |
+| `device` (hai bên) | `light_on`, `fan_on`, `buzzer_on` | Trạng thái logic, `actuators_apply()` xuất ra GPIO |
+| | `auto_mode` | `false` → luật 1, 2 nghỉ; luật 3, 4 vẫn chạy |
+| | `away_mode` | Chỉ bật qua RPC từ Web (không có nút cục bộ) |
+| | `manual_*_override`, `manual_*_until_ms` | Người bấm tay → luật nhường 120 s |
+| | `is_online` | TV2 đặt; LCD hiện `ONL`/`OFF` |
+| | `state_dirty` | TV1 đặt `true` khi trạng thái đổi → TV2 gửi Client Attributes ngay |
+| | `last_source` | `"auto"` / `"local_button"` / `"remote"` |
+| | `offline_buffered_count` | Số bản tin TV2 đang giữ (≤ 100) |
+| `cfg` (Web đổi được) | `temp_fan_on=32`, `temp_fan_off=30`, `temp_alarm=38`, `light_dark_th=40`, `no_motion_timeout_s=60` | Ngưỡng các luật |
+| Riêng `auto_edge.cpp` | `g_overheat` | Đã chốt quá nhiệt: bật > 38 °C, chỉ xóa ≤ 35 °C (vùng trễ 3 °C) |
+| | `g_alarm_silenced` | Người dùng đã tắt còi trong đợt báo động này; tự nạp lại khi hết báo động |
+
+Mọi thay đổi thiết bị đều đi qua `hw_set_light` / `hw_set_fan` / `set_buzzer` → cùng làm 3 việc: cập nhật GPIO, ghi `last_source`, đặt `state_dirty = true`.
+
+**Test trên Wokwi (không server) chứng minh luồng 2 và 5**; luồng 1, 3, 4 và luật 3 (TC7) test ở buổi tích hợp cả nhóm.
+
 ---
 
 ## 4. Bốn luật tự động tại biên (chạy cả khi mất mạng, `is_online == false`)
