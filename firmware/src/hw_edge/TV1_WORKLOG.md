@@ -133,6 +133,10 @@ Giao tiếp với TV 2 qua biến dùng chung `g_ctx` (`SystemContext` trong `st
   1. Ghim phiên bản platform (ví dụ `platform = espressif32@9.0.0`) để 4 máy build cùng phiên bản.
   2. Flash đã dùng 88 %, phân vùng app mặc định chỉ có 1,25 MB → còn khoảng 150 KB. Nếu TV 2 thêm code thì có nguy cơ tràn. Có thể chọn `board_build.partitions = min_spiffs.csv` (app 1,9 MB, vẫn giữ phân vùng dữ liệu cho LittleFS) **[SUY RA, chưa thử]**.
 - [x] Chạy Wokwi trong VS Code: `Wokwi: Select Config File` → `firmware/wokwi/wokwi.toml` → `Wokwi: Start Simulator`; mô phỏng hiện lên (Dũng báo 2026-12-08). Lỗi gặp: chỉ chọn file cấu hình thì chưa có màn hình — phải chạy thêm lệnh Start Simulator.
+- [x] Lần chạy đầu **[ĐÃ KIỂM qua ảnh Dũng gửi]**: đủ linh kiện, LCD `T:29.4 H:64 L:75` / `D:OFF Q:OFF  OFF`, Serial `[TV1][SENS] T=29.4C H=64% L=75% (raw 1001) M=0`, TV2 báo `[TV2][OFFLINE] Da luu dem LittleFS` (đúng Edge Mode vì chưa có Wi-Fi).
+  - L = 75 % ở mức mặc định 500 lux khớp ước tính ≈ 76 % → mô hình quy đổi lux → L% ở bước 7 đúng.
+  - Lỗi: log Serial bị "bậc thang" (mỗi dòng lệch sang phải) vì `printf` chỉ xuống dòng bằng `
+` (LF), terminal Wokwi không tự về đầu dòng. Sửa: thêm `"serialMonitor": { "display": "terminal", "convertEol": true }` vào `diagram.json` (Wokwi tự đổi LF → CRLF) — sửa một chỗ, áp dụng cho cả log của TV 2, không phải đụng code.
 
 ### Bước 2 — `actuators.cpp` — XONG (2026-12-08)
 - Còi kích mức thấp: `BUZZER_ON_LEVEL = LOW`. Trong `actuators_init()` ghi HIGH **trước và ngay sau** `pinMode(OUTPUT)` → không hú lúc khởi động.

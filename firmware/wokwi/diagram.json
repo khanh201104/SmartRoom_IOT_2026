@@ -61,5 +61,6 @@
     [ "bz:2", "esp:3V3", "red", [] ],
     [ "bz:1", "esp:D18", "magenta", [] ]
   ],
+  "serialMonitor": { "display": "terminal", "convertEol": true },
   "dependencies": {}
 }
