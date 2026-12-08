@@ -71,9 +71,9 @@ khoảng **10 lux → L ≈ 17 %** (tối, dưới ngưỡng 40 %); **≥ 100 lu
 
 ### TC6 — Luật 4: Quá nhiệt (> 38 °C) + tắt còi bằng BTN2
 1. DHT22 = 39 °C.
-   - **Mong đợi:** Serial `[TV1][LUAT4] Qua nhiet 39.0C > 38.0C`, quạt bật, **còi kêu**.
+   - **Mong đợi:** Serial `[TV1][LUAT4] Qua nhiet 39.0C > 38.0C`, quạt bật, **còi kêu** (trên Wokwi xem **LED vàng "Coi"** sáng — còi mô phỏng của Wokwi không kêu liên tục với mức DC).
 2. Giữ BTN2 ≥ 2 s.
-   - **Mong đợi:** Serial `[TV1][BTN2] Giu 2s -> Tat coi`, còi im, **quạt vẫn bật**.
+   - **Mong đợi:** Serial `[TV1][BTN2] Giu 2s -> Tat coi`, còi im (LED vàng tắt), **quạt vẫn bật**.
 3. DHT22 = 36 °C → vẫn đang quá nhiệt (vùng trễ 3 °C), còi không kêu lại.
 4. DHT22 = 35 °C.
    - **Mong đợi:** Serial `[TV1][LUAT4] Het qua nhiet`; hệ thống quay về luật 2 (35 > 32 → quạt vẫn bật).
