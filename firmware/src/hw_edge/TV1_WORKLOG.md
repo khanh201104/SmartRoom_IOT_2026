@@ -277,6 +277,7 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 - Ảnh `02_khoi_dong.png` thay bằng ảnh có `Firmware version: 1.0.0`, `[TV1] hw_edge san sang`. Ảnh 1047 lux chưa dùng làm `06` vì lúc chụp `M=0` (chưa kích PIR).
 - **TC3 (BTN1 + manual override) [ĐÃ KIỂM qua ảnh]:** 10 lux, `M=1` nhưng LCD `D:OFF` sau khi bấm BTN1 tắt đèn → luật 1 nhường quyền (ảnh `07`). Phát hiện hạn chế "hết 120 s, người ngủ trở mình đèn bật lại" → ghi ở §7, không sửa giai đoạn này.
 - **TC4 (Luật 2 quạt hysteresis) [ĐÃ KIỂM qua ảnh]:** 34.1 °C → `Q:ON`; 30.7 °C → vẫn `Q:ON` (vùng trễ 30–32 °C); 28.2 °C → `Q:OFF` (ảnh `08`, `09`, `10`). **TC4 xong.**
+- **TC5 (BTN2 bấm ngắn) [ĐÃ KIỂM qua ảnh]:** 28.2 °C (dưới ngưỡng tắt 30 °C) bấm BTN2 → LCD `Q:ON`, LED đỏ sáng, quạt giữ nhờ manual override (ảnh `11`). Dòng log `[TV1][BTN2] Quat -> ON` đã trôi khỏi khung khi chụp.
 - Quy đổi lux → L% (≈ 10 lux → 17 %, ranh giới ≈ 55 lux) là **[SUY RA]** từ mô hình LDR Wokwi (RL10 = 50 kΩ, gamma 0.7, trở 10 kΩ); kiểm lại bằng số `L=` trong Serial.
 
 ---
