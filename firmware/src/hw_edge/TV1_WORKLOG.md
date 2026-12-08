@@ -12,7 +12,7 @@
 | 1. Cài PlatformIO + Wokwi, `pio run` | ✅ `pio run` SUCCESS (RAM 16 %, Flash 88 %); ⏳ Wokwi chưa chạy thử |
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
-| 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ⬜ Chưa làm |
+| 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ Viết xong `firmware/wokwi/KICH_BAN_TEST.md`; ⏳ Dũng chạy + chụp 14 ảnh |
 | 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | ⬜ Chờ đồ về |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ⬜ Sau khi build + Wokwi chạy được; phải hỏi Dũng trước |
 
@@ -132,7 +132,7 @@ Giao tiếp với TV 2 qua biến dùng chung `g_ctx` (`SystemContext` trong `st
 - ⚠️ **Đề xuất gửi nhóm** (vì `platformio.ini` là file khóa, TV1 không tự sửa):
   1. Ghim phiên bản platform (ví dụ `platform = espressif32@9.0.0`) để 4 máy build cùng phiên bản.
   2. Flash đã dùng 88 %, phân vùng app mặc định chỉ có 1,25 MB → còn khoảng 150 KB. Nếu TV 2 thêm code thì có nguy cơ tràn. Có thể chọn `board_build.partitions = min_spiffs.csv` (app 1,9 MB, vẫn giữ phân vùng dữ liệu cho LittleFS) **[SUY RA, chưa thử]**.
-- [ ] Chạy Wokwi: mở `firmware/wokwi/wokwi.toml`, kiểm tra tên chân trong `diagram.json`, Serial và LCD.
+- [x] Chạy Wokwi trong VS Code: `Wokwi: Select Config File` → `firmware/wokwi/wokwi.toml` → `Wokwi: Start Simulator`; mô phỏng hiện lên (Dũng báo 2026-12-08). Lỗi gặp: chỉ chọn file cấu hình thì chưa có màn hình — phải chạy thêm lệnh Start Simulator.
 
 ### Bước 2 — `actuators.cpp` — XONG (2026-12-08)
 - Còi kích mức thấp: `BUZZER_ON_LEVEL = LOW`. Trong `actuators_init()` ghi HIGH **trước và ngay sau** `pinMode(OUTPUT)` → không hú lúc khởi động.
@@ -208,7 +208,11 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 
 **[ĐÃ KIỂM]** `git push origin feat/tv1-hw-edge`: `eddc999..a729358`. Chưa mở PR.
 
-### Bước 7 — Kịch bản test 4 luật + danh sách ảnh `screenshots/` — CHƯA LÀM
+### Bước 7 — Kịch bản test 4 luật + danh sách ảnh `screenshots/` — VIẾT XONG (2026-12-08), chờ chạy
+- File `firmware/wokwi/KICH_BAN_TEST.md`: TC0–TC7 (khởi động, cảm biến, luật 1 + timeout, BTN1 override, luật 2 hysteresis, BTN2 ngắn, luật 4 + giữ BTN2 tắt còi) và bảng 14 ảnh cần chụp.
+- Tất cả test chạy khi Wi-Fi chưa kết nối (LCD `OFF`) → đồng thời là minh chứng **Edge Mode**.
+- **Luật 3 không test được trên Wokwi một mình:** `away_mode` chỉ bật qua RPC `setAwayMode` (không có nút cục bộ). Logic đã kiểm bằng hosttest; ảnh chụp khi tích hợp với ThingsBoard **[CHƯA KIỂM trên Wokwi]**.
+- Quy đổi lux → L% (≈ 10 lux → 17 %, ranh giới ≈ 55 lux) là **[SUY RA]** từ mô hình LDR Wokwi (RL10 = 50 kΩ, gamma 0.7, trở 10 kΩ); kiểm lại bằng số `L=` trong Serial.
 
 ---
 
