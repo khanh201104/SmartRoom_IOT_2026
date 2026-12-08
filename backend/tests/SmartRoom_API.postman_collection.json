@@ -2,8 +2,21 @@
   "info": {
     "name": "SmartRoom Mini - IT4735 API Test Suite",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Bo test REST API, JWT, truy van telemetry co limit, RPC 2 chieu va kiem thu bao mat 401/403 (TV 3)."
+    "description": "Bo test REST API hoan chinh: JWT Login, Telemetry 24h co startTs/endTs/limit, RPC 2 chieu, Alarm, va kiem thu bao mat 401/403 (TV 3)."
   },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "var now = Date.now();",
+          "pm.environment.set('end_ts', String(now));",
+          "pm.environment.set('start_ts', String(now - 24 * 60 * 60 * 1000));"
+        ]
+      }
+    }
+  ],
   "item": [
     {
       "name": "1. Login Tenant Admin (Lay JWT)",
@@ -11,6 +24,7 @@
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200 & co JWT token', function () {",
               "  pm.response.to.have.status(200);",
@@ -24,12 +38,7 @@
       ],
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [{"key": "Content-Type", "value": "application/json"}],
         "url": "{{base_url}}/api/auth/login",
         "body": {
           "mode": "raw",
@@ -38,15 +47,74 @@
       }
     },
     {
-      "name": "2. Get Time-Series Telemetry (co startTs, endTs, limit)",
+      "name": "2. Login Customer Room1 - Owner (Lay JWT)",
       "event": [
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 200 va phan hoi <= 1500ms (NFR-03)', function () {",
+              "pm.test('HTTP 200 & luu room1_jwt', function () {",
+              "  pm.response.to.have.status(200);",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.token).to.be.a('string');",
+              "  pm.environment.set('room1_jwt', json.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{base_url}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{room1_email}}\", \"password\": \"{{room1_password}}\"}"
+        }
+      }
+    },
+    {
+      "name": "3. Login Customer Other - Non-Owner (Lay JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 & luu other_customer_jwt', function () {",
+              "  pm.response.to.have.status(200);",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.token).to.be.a('string');",
+              "  pm.environment.set('other_customer_jwt', json.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{base_url}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{other_email}}\", \"password\": \"{{other_password}}\"}"
+        }
+      }
+    },
+    {
+      "name": "4. Get 24h Time-Series Telemetry (startTs, endTs, limit=100)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 & phan hoi <= 1500ms (NFR-03)', function () {",
               "  pm.response.to.have.status(200);",
               "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "  var data = pm.response.json();",
+              "  pm.expect(data).to.be.an('object');",
               "});"
             ]
           }
@@ -54,28 +122,31 @@
       ],
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "X-Authorization",
-            "value": "Bearer {{jwt_token}}"
-          }
-        ],
+        "header": [{"key": "X-Authorization", "value": "Bearer {{room1_jwt}}"}],
         "url": "{{base_url}}/api/plugins/telemetry/DEVICE/{{device_id}}/values/timeseries?keys=temp,hum,light_pct,motion&startTs={{start_ts}}&endTs={{end_ts}}&limit=100"
       }
     },
     {
-      "name": "3. Send Two-Way RPC (Bat Den)",
+      "name": "5. Send Two-Way RPC (setLight)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 & do tre RPC <= 2000ms (NFR-01)', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "X-Authorization",
-            "value": "Bearer {{jwt_token}}"
-          }
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "X-Authorization", "value": "Bearer {{room1_jwt}}"}
         ],
         "url": "{{base_url}}/api/rpc/twoway/{{device_id}}",
         "body": {
@@ -85,11 +156,35 @@
       }
     },
     {
-      "name": "4. Security Test - Goi API khong co JWT (Ky vong 401)",
+      "name": "6. Get Device Alarms (Room1 Owner)",
       "event": [
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 & tra ve danh sach Alarm', function () {",
+              "  pm.response.to.have.status(200);",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{"key": "X-Authorization", "value": "Bearer {{room1_jwt}}"}],
+        "url": "{{base_url}}/api/alarm/DEVICE/{{device_id}}?pageSize=20&page=0"
+      }
+    },
+    {
+      "name": "7. Security Test - Telemetry khong co JWT (Ky vong 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
             "exec": [
               "pm.test('Tu choi truy cap khong co JWT (HTTP 401)', function () {",
               "  pm.response.to.have.status(401);",
@@ -104,13 +199,14 @@
       }
     },
     {
-      "name": "5. Security Test - Customer khac truy cap thiet bi (Ky vong 403)",
+      "name": "8. Security Test - Customer khac GET Telemetry Room1 (Ky vong 403)",
       "event": [
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
-              "pm.test('Co lap du lieu Customer (HTTP 403)', function () {",
+              "pm.test('Co lap du lieu Customer - GET bi chan (HTTP 403)', function () {",
               "  pm.response.to.have.status(403);",
               "});"
             ]
@@ -119,13 +215,36 @@
       ],
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "X-Authorization",
-            "value": "Bearer {{other_customer_jwt}}"
-          }
-        ],
+        "header": [{"key": "X-Authorization", "value": "Bearer {{other_customer_jwt}}"}],
         "url": "{{base_url}}/api/plugins/telemetry/DEVICE/{{device_id}}/values/timeseries?keys=temp&limit=10"
+      }
+    },
+    {
+      "name": "9. Security Test - Customer khac gui RPC sang Room1 (Ky vong 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Co lap dieu khien Customer - RPC bi chan (HTTP 403)', function () {",
+              "  pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "X-Authorization", "value": "Bearer {{other_customer_jwt}}"}
+        ],
+        "url": "{{base_url}}/api/rpc/twoway/{{device_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"method\": \"setLight\", \"params\": false, \"timeout\": 3000}"
+        }
       }
     }
   ]
