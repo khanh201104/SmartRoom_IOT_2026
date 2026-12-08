@@ -1,19 +1,32 @@
 {
-  "_comment": "TV 3: Export Device Profile thuc te tu ThingsBoard UI (SmartRoom_Profile) de ghi de file nay.",
   "name": "SmartRoom_Profile",
   "type": "DEFAULT",
   "transportType": "MQTT",
-  "inactivityTimeoutSeconds": 20,
-  "alarms": [
-    {
-      "alarmType": "Overheat",
-      "severity": "MAJOR",
-      "condition": "temp > 38"
+  "provisionType": "DISABLED",
+  "description": "Device Profile cho he thong SmartRoom Mini (IT4735)",
+  "profileData": {
+    "configuration": {
+      "type": "DEFAULT"
     },
-    {
-      "alarmType": "Intrusion",
-      "severity": "CRITICAL",
-      "condition": "away_mode == true && motion == 1"
-    }
-  ]
+    "transportConfiguration": {
+      "type": "MQTT",
+      "deviceTelemetryTopic": "v1/devices/me/telemetry",
+      "deviceAttributesTopic": "v1/devices/me/attributes",
+      "deviceAttributesSubscribeTopic": "v1/devices/me/attributes",
+      "transportPayloadTypeConfiguration": {
+        "transportPayloadType": "JSON"
+      },
+      "sparkplug": false,
+      "sparkplugAttributesMetricNames": null,
+      "sendAckOnValidationException": false
+    },
+    "provisionConfiguration": {
+      "type": "DISABLED",
+      "provisionDeviceSecret": null
+    },
+    "alarms": null
+  },
+  "serverAttributesConfigured": {
+    "inactivityTimeout": 20000
+  }
 }

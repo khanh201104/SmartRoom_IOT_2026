@@ -10,7 +10,7 @@ services:
     environment:
       - TB_QUEUE_TYPE=in-memory
       - SQL_TTL_TS_TS_KEY_VALUE_TTL=${SQL_TTL_TS_TS_KEY_VALUE_TTL:-2592000}
-      # Bo comment 4 dong duoi sau khi chay backend/certs/gen_certs.ps1 de bat MQTTS 8883:
+      # Bo comment 5 dong duoi sau khi chay backend/certs/gen_certs.ps1 de bat MQTTS 8883 (Milestone 2):
       # - MQTT_SSL_ENABLED=true
       # - MQTT_SSL_BIND_PORT=8883
       # - MQTT_SSL_CREDENTIALS_TYPE=PEM
@@ -20,6 +20,12 @@ services:
       - tb-data:/data
       - tb-logs:/var/log/thingsboard
       - ./backend/certs:/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9090/api/noauth/userPasswordPolicy || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
 
 volumes:
   tb-data:
