@@ -9,14 +9,14 @@
 | Bước | Trạng thái |
 |---|---|
 | 0. Khảo sát repo | ✅ Xong |
-| 1. Cài PlatformIO + Wokwi, `pio run` | ⏳ **Chờ Dũng cài** (dùng `firmware/wokwi/PROMPT_CAI_DAT.md`) |
+| 1. Cài PlatformIO + Wokwi, `pio run` | ✅ `pio run` SUCCESS (RAM 16 %, Flash 88 %); ⏳ Wokwi chưa chạy thử |
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ⬜ Chưa làm |
 | 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | ⬜ Chờ đồ về |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ⬜ Sau khi build + Wokwi chạy được; phải hỏi Dũng trước |
 
-**Việc tiếp theo:** nhận kết quả `pio run` + Wokwi từ Dũng → sửa lỗi build/tên chân nếu có → làm bước 7.
+**Việc tiếp theo:** Dũng chạy Wokwi → gửi Serial/LCD → sửa tên chân nếu có → làm bước 7.
 
 Ký hiệu bằng chứng: **[ĐÃ KIỂM]** = đã chạy/đọc thấy; **[SUY RA]** = suy luận từ bằng chứng; **[CHƯA KIỂM]** = chưa chạy được.
 
@@ -121,10 +121,18 @@ Giao tiếp với TV 2 qua biến dùng chung `g_ctx` (`SystemContext` trong `st
 - [x] Còi: chỉ đảo logic (LOW = kêu) bằng hằng số cục bộ `BUZZER_ON_LEVEL`/`BUZZER_OFF_LEVEL` trong `actuators.cpp`, có `#ifndef` để sau này nhóm chuyển vào `config.h` nếu muốn.
 - [x] LCD: dòng 1 `T:29.4 H:64 L:35`, dòng 2 `D:ON  Q:OFF  ONL` (hoặc `OFF` khi mất mạng).
 
-### Bước 1 — Cài công cụ & build mốc — CHƯA LÀM
-- [ ] Cài extension PlatformIO IDE + Wokwi Simulator (VS Code) hoặc `pip install platformio`.
-- [ ] Copy `secrets.h.example` → `secrets.h`, `ca_cert.h.example` → `ca_cert.h` (không commit).
-- [ ] `cd firmware; pio run` → ghi kết quả vào đây.
+### Bước 1 — Cài công cụ & build mốc — BUILD XONG (2026-12-08), Wokwi chưa chạy thử
+- [x] `pip install -U platformio` → PlatformIO Core 6.2.0 **[ĐÃ KIỂM]**.
+- [x] Copy `secrets.h.example` → `secrets.h`, `ca_cert.h.example` → `ca_cert.h` (giá trị mẫu, không commit).
+- [x] `cd firmware; pio run` → `[SUCCESS] Took 950.68 seconds` **[ĐÃ KIỂM]**:
+  - Platform tự tải bản mới nhất: `espressif32@9.0.0`, Arduino core 4.0.0, toolchain GCC 15.2; thư viện PubSubClient 2.8.0, ArduinoJson 7.4.3, DHT 1.4.7, Adafruit Unified Sensor 1.1.15, LiquidCrystal_I2C 1.1.4.
+  - **RAM 16.0 %** (52 516 / 327 680 B), **Flash 88.2 %** (1 156 587 / 1 310 720 B).
+  - 9 file nguồn của nhóm biên dịch không lỗi, không cảnh báo; chỉ có cảnh báo `'B00000100' is deprecated` nằm trong thư viện LiquidCrystal_I2C (không phải code nhóm, bỏ qua được).
+- Lần build đầu mất khoảng 16 phút vì phải biên dịch cả lõi Arduino; các lần sau dùng cache nên nhanh hơn.
+- ⚠️ **Đề xuất gửi nhóm** (vì `platformio.ini` là file khóa, TV1 không tự sửa):
+  1. Ghim phiên bản platform (ví dụ `platform = espressif32@9.0.0`) để 4 máy build cùng phiên bản.
+  2. Flash đã dùng 88 %, phân vùng app mặc định chỉ có 1,25 MB → còn khoảng 150 KB. Nếu TV 2 thêm code thì có nguy cơ tràn. Có thể chọn `board_build.partitions = min_spiffs.csv` (app 1,9 MB, vẫn giữ phân vùng dữ liệu cho LittleFS) **[SUY RA, chưa thử]**.
+- [ ] Chạy Wokwi: mở `firmware/wokwi/wokwi.toml`, kiểm tra tên chân trong `diagram.json`, Serial và LCD.
 
 ### Bước 2 — `actuators.cpp` — XONG (2026-12-08)
 - Còi kích mức thấp: `BUZZER_ON_LEVEL = LOW`. Trong `actuators_init()` ghi HIGH **trước và ngay sau** `pinMode(OUTPUT)` → không hú lúc khởi động.
