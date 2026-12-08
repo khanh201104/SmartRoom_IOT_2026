@@ -278,6 +278,9 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 - **TC3 (BTN1 + manual override) [ĐÃ KIỂM qua ảnh]:** 10 lux, `M=1` nhưng LCD `D:OFF` sau khi bấm BTN1 tắt đèn → luật 1 nhường quyền (ảnh `07`). Phát hiện hạn chế "hết 120 s, người ngủ trở mình đèn bật lại" → ghi ở §7, không sửa giai đoạn này.
 - **TC4 (Luật 2 quạt hysteresis) [ĐÃ KIỂM qua ảnh]:** 34.1 °C → `Q:ON`; 30.7 °C → vẫn `Q:ON` (vùng trễ 30–32 °C); 28.2 °C → `Q:OFF` (ảnh `08`, `09`, `10`). **TC4 xong.**
 - **TC5 (BTN2 bấm ngắn) [ĐÃ KIỂM qua ảnh]:** 28.2 °C (dưới ngưỡng tắt 30 °C) bấm BTN2 → LCD `Q:ON`, LED đỏ sáng, quạt giữ nhờ manual override (ảnh `11`). Dòng log `[TV1][BTN2] Quat -> ON` đã trôi khỏi khung khi chụp.
+- **TC6 bước 1 [ĐÃ KIỂM qua ảnh]:** 39.2 °C → Serial `[TV1][LUAT4] Qua nhiet 39.2C > 38.0C`, `Q:ON`, `D:OFF` (luật 4 không đụng đèn — đúng).
+  - Lỗi mô phỏng: còi Wokwi chỉ hiện nốt nhạc một thoáng rồi im, dù code giữ GPIO18 = LOW suốt lúc quá nhiệt. Nguyên nhân **[SUY RA]**: `wokwi-buzzer` mô phỏng còi thụ động (piezo) — chỉ phát tiếng khi chân bị đảo mức (tone/PWM), mức DC cố định chỉ tạo một tiếng "tách" lúc chuyển mức. Còi thật của nhóm là còi **chủ động** (có mạch dao động bên trong) nên DC là kêu liên tục → không phải lỗi code, không đổi code sang `tone()`.
+  - Cách xử lý: thêm LED vàng "Coi" + trở 200 Ω vào `diagram.json`, nối 3V3 → trở → LED → GPIO18 (giống hệt cách nối còi kích mức thấp): GPIO18 = LOW thì LED sáng = còi đang kêu. Dùng LED này làm minh chứng trong ảnh.
 - Quy đổi lux → L% (≈ 10 lux → 17 %, ranh giới ≈ 55 lux) là **[SUY RA]** từ mô hình LDR Wokwi (RL10 = 50 kΩ, gamma 0.7, trở 10 kΩ); kiểm lại bằng số `L=` trong Serial.
 
 ---
