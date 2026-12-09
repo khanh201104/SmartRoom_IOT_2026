@@ -19,7 +19,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 - [x] B2. Nguồn & dây GND chung trên breadboard
 - [x] B3. LCD 1602 I2C (VCC → chân 5V khối nguồn 2×2 cạnh D13, GND → GND cột phải; xem WORKLOG bước 8)
 - [x] B4. DHT22 (T=27.8C H=78%)
-- [ ] B5. LDR
+- [x] B5. LDR (đúng chiều: che 21 %, rọi 93 %)
 - [ ] B6. PIR
 - [ ] B7. 2 nút bấm
 - [ ] B8. Relay + LED (Đèn, Quạt)
@@ -30,7 +30,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 
 ## Bảng nối dây tổng (tra nhanh)
 
-> **Nguồn trên đế của nhóm:** khối 2×2 cạnh D13 — 2 chân **5V** (hàng trên) và 2 chân **3.3V** (hàng dưới), có điện khi cắm USB. Lấy 5 V / 3.3 V cho module ở đây. Cột V của hàng S-V-G chỉ có điện khi cắm jack DC.
+> **Nguồn trên đế của nhóm:** khối 2×2 cạnh D13 — 2 chân **5V** (hàng trên) và 2 chân **3.3V** (hàng dưới), có điện khi cắm USB. Lấy 5 V / 3.3 V cho module ở đây. Cột V của hàng S-V-G chỉ có điện khi cắm jack DC; cột **G** luôn là GND — lấy GND cho module ở đây.
 
 | Module | Chân module → ESP32 | Nguồn |
 |---|---|---|

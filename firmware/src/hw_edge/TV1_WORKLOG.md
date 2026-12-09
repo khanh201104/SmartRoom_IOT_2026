@@ -13,7 +13,7 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22; tiếp theo B5 LDR |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR; tiếp theo B6 PIR |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
 **Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
@@ -307,6 +307,11 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
   Serial: `[TV1][SENS] T=27.8C H=78%` đều đặn mỗi 2 s, hết dòng `WARN Doc DHT22 that bai`.
   `L` nhảy lung tung 0–100 % (raw 0…4095) là bình thường vì GPIO34 chưa nối LDR (chân thả nổi) — sẽ hết ở B5.
   Ghi chú: cắm lại USB vào cổng khác thì Windows đổi CH340 từ COM5 sang **COM6** → nạp code dùng `--upload-port COM6` (hoặc để PlatformIO tự dò).
+- **B5 — LDR — XONG (2026-12-09) [ĐÃ KIỂM]:** VCC → 3.3V, GND → cột **G** của đế, AO → D34, DO để trống.
+  Đúng chiều, **không cần sửa `sensors.cpp`**: phòng `L≈59–74 %` (raw ~1000–1650); che tay `L=21–26 %` (raw ~3000–3200); rọi đèn pin `L=93 %` (raw ~262).
+  Module này: sáng → raw thấp, tối → raw cao; code đảo lại thành % sáng. Che tay chưa xuống 0 % vì tay không kín hẳn, vẫn dưới ngưỡng tối 40 % nên luật 1 dùng được.
+  Sự cố: thiếu chân GND trên đế nên tạm rút GND của DHT22 → DHT22 báo `WARN` lại. Sửa: dùng cột **G** của hàng S-V-G (luôn nối GND, kể cả khi chỉ cắm USB) → cả hai chạy.
+  Kế hoạch nguồn cho B6–B9: khối 2×2 chỉ có 2 chân 5V + 2 chân 3.3V, không đủ cho 3 module mỗi loại → kéo ra thanh nguồn breadboard (thanh 3V3: DHT22/LDR/còi; thanh 5V: LCD/PIR/relay).
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 
