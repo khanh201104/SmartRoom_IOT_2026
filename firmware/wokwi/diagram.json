@@ -3,253 +3,69 @@
   "author": "SmartRoom Mini - IT4735 (TV 1)",
   "editor": "wokwi",
   "parts": [
-    {
-      "type": "board-esp32-devkit-c-v4",
-      "id": "esp",
-      "top": 40,
-      "left": 200
-    },
-    {
-      "type": "wokwi-dht22",
-      "id": "dht",
-      "top": -80,
-      "left": 20
-    },
-    {
-      "type": "wokwi-pir-motion-sensor",
-      "id": "pir",
-      "top": 60,
-      "left": -40
-    },
-    {
-      "type": "wokwi-photoresistor-sensor",
-      "id": "ldr",
-      "top": 200,
-      "left": -40
-    },
-    {
-      "type": "wokwi-lcd1602",
-      "id": "lcd",
-      "top": -80,
-      "left": 430,
-      "attrs": {
-        "pins": "i2c"
-      }
-    },
-    {
-      "type": "wokwi-led",
-      "id": "led_light",
-      "top": 80,
-      "left": 480,
-      "attrs": {
-        "color": "yellow"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "r1",
-      "top": 140,
-      "left": 470,
-      "attrs": {
-        "value": "220"
-      }
-    },
-    {
-      "type": "wokwi-led",
-      "id": "led_fan",
-      "top": 80,
-      "left": 560,
-      "attrs": {
-        "color": "cyan"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "r2",
-      "top": 140,
-      "left": 550,
-      "attrs": {
-        "value": "220"
-      }
-    },
-    {
-      "type": "wokwi-buzzer",
-      "id": "bz",
-      "top": 190,
-      "left": 490,
-      "attrs": {
-        "volume": "0.3"
-      }
-    },
-    {
-      "type": "wokwi-pushbutton",
-      "id": "btn1",
-      "top": 290,
-      "left": 140,
-      "attrs": {
-        "color": "green"
-      }
-    },
-    {
-      "type": "wokwi-pushbutton",
-      "id": "btn2",
-      "top": 290,
-      "left": 250,
-      "attrs": {
-        "color": "blue"
-      }
-    }
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -160, "left": -140, "attrs": { "temperature": "29.4", "humidity": "64" } },
+    { "type": "wokwi-pir-motion-sensor", "id": "pir", "top": -30, "left": -280, "attrs": {} },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": 160, "left": -330, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": 290, "left": -170, "attrs": { "color": "green", "label": "BTN1 Den" } },
+    { "type": "wokwi-pushbutton", "id": "btn2", "top": 290, "left": -70, "attrs": { "color": "red", "label": "BTN2 Quat/Coi" } },
+    { "type": "wokwi-lcd1602", "id": "lcd", "top": -190, "left": 180, "attrs": { "pins": "i2c" } },
+    { "type": "wokwi-relay-module", "id": "relay1", "top": 30, "left": 230, "attrs": {} },
+    { "type": "wokwi-relay-module", "id": "relay2", "top": 110, "left": 230, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r1", "top": 200, "left": 230, "rotate": 90, "attrs": { "value": "200" } },
+    { "type": "wokwi-led", "id": "led_light", "top": 250, "left": 222, "attrs": { "color": "green", "label": "Den" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 200, "left": 320, "rotate": 90, "attrs": { "value": "200" } },
+    { "type": "wokwi-led", "id": "led_fan", "top": 250, "left": 312, "attrs": { "color": "red", "label": "Quat" } },
+    { "type": "wokwi-buzzer", "id": "bz", "top": 230, "left": 420, "attrs": { "volume": "0.2" } },
+    { "type": "wokwi-resistor", "id": "r3", "top": 200, "left": 508, "rotate": 90, "attrs": { "value": "200" } },
+    { "type": "wokwi-led", "id": "led_bz", "top": 250, "left": 500, "attrs": { "color": "yellow", "label": "Coi" } }
   ],
   "connections": [
-    [
-      "esp:3V3",
-      "dht:VCC",
-      "red",
-      []
-    ],
-    [
-      "esp:GND.1",
-      "dht:GND",
-      "black",
-      []
-    ],
-    [
-      "esp:4",
-      "dht:SDA",
-      "blue",
-      []
-    ],
-    [
-      "esp:5V",
-      "pir:VCC",
-      "red",
-      []
-    ],
-    [
-      "esp:GND.1",
-      "pir:GND",
-      "black",
-      []
-    ],
-    [
-      "esp:27",
-      "pir:OUT",
-      "orange",
-      []
-    ],
-    [
-      "esp:3V3",
-      "ldr:VCC",
-      "red",
-      []
-    ],
-    [
-      "esp:GND.1",
-      "ldr:GND",
-      "black",
-      []
-    ],
-    [
-      "esp:34",
-      "ldr:AO",
-      "gold",
-      []
-    ],
-    [
-      "esp:5V",
-      "lcd:VCC",
-      "red",
-      []
-    ],
-    [
-      "esp:GND.2",
-      "lcd:GND",
-      "black",
-      []
-    ],
-    [
-      "esp:21",
-      "lcd:SDA",
-      "green",
-      []
-    ],
-    [
-      "esp:22",
-      "lcd:SCL",
-      "darkgreen",
-      []
-    ],
-    [
-      "esp:26",
-      "r1:1",
-      "yellow",
-      []
-    ],
-    [
-      "r1:2",
-      "led_light:A",
-      "yellow",
-      []
-    ],
-    [
-      "led_light:C",
-      "esp:GND.2",
-      "black",
-      []
-    ],
-    [
-      "esp:25",
-      "r2:1",
-      "cyan",
-      []
-    ],
-    [
-      "r2:2",
-      "led_fan:A",
-      "cyan",
-      []
-    ],
-    [
-      "led_fan:C",
-      "esp:GND.2",
-      "black",
-      []
-    ],
-    [
-      "esp:18",
-      "bz:2",
-      "magenta",
-      []
-    ],
-    [
-      "bz:1",
-      "esp:GND.2",
-      "black",
-      []
-    ],
-    [
-      "esp:32",
-      "btn1:1.l",
-      "purple",
-      []
-    ],
-    [
-      "btn1:2.l",
-      "esp:GND.1",
-      "black",
-      []
-    ],
-    [
-      "esp:33",
-      "btn2:1.l",
-      "violet",
-      []
-    ],
-    [
-      "btn2:2.l",
-      "esp:GND.1",
-      "black",
-      []
-    ]
-  ]
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ],
+    [ "dht:SDA", "esp:D4", "blue", [] ],
+
+    [ "pir:VCC", "esp:VIN", "red", [] ],
+    [ "pir:GND", "esp:GND.2", "black", [] ],
+    [ "pir:OUT", "esp:D27", "orange", [] ],
+
+    [ "ldr:VCC", "esp:3V3", "red", [] ],
+    [ "ldr:GND", "esp:GND.2", "black", [] ],
+    [ "ldr:AO", "esp:D34", "gold", [] ],
+
+    [ "btn1:1.l", "esp:D32", "green", [] ],
+    [ "btn1:2.l", "esp:GND.2", "black", [] ],
+    [ "btn2:1.l", "esp:D33", "violet", [] ],
+    [ "btn2:2.l", "esp:GND.2", "black", [] ],
+
+    [ "lcd:VCC", "esp:VIN", "red", [] ],
+    [ "lcd:GND", "esp:GND.1", "black", [] ],
+    [ "lcd:SDA", "esp:D21", "green", [] ],
+    [ "lcd:SCL", "esp:D22", "purple", [] ],
+
+    [ "relay1:VCC", "esp:VIN", "red", [] ],
+    [ "relay1:GND", "esp:GND.1", "black", [] ],
+    [ "relay1:IN", "esp:D26", "yellow", [] ],
+    [ "esp:D26", "r1:1", "yellow", [] ],
+    [ "r1:2", "led_light:A", "yellow", [] ],
+    [ "led_light:C", "esp:GND.1", "black", [] ],
+
+    [ "relay2:VCC", "esp:VIN", "red", [] ],
+    [ "relay2:GND", "esp:GND.1", "black", [] ],
+    [ "relay2:IN", "esp:D25", "cyan", [] ],
+    [ "esp:D25", "r2:1", "cyan", [] ],
+    [ "r2:2", "led_fan:A", "cyan", [] ],
+    [ "led_fan:C", "esp:GND.1", "black", [] ],
+
+    [ "bz:2", "esp:3V3", "red", [] ],
+    [ "bz:1", "esp:D18", "magenta", [] ],
+    [ "esp:3V3", "r3:1", "red", [] ],
+    [ "r3:2", "led_bz:A", "red", [] ],
+    [ "led_bz:C", "esp:D18", "magenta", [] ]
+  ],
+  "serialMonitor": { "display": "terminal", "convertEol": true },
+  "dependencies": {}
 }
