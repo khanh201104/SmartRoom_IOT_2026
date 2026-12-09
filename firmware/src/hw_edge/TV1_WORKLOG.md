@@ -13,7 +13,7 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD hiện rõ; tiếp theo B4 DHT22 |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22; tiếp theo B5 LDR |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
 **Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
@@ -299,10 +299,14 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
   1. LCD cắm VCC vào 3.3 V → đèn nền sáng nhưng không có chữ. Nạp chương trình quét I2C riêng (ngoài repo) → `Found device at 0x27`: dây SDA/SCL và địa chỉ đúng, lỗi là nguồn. LCD 1602 cần ~5 V để đủ tương phản → chuyển VCC sang 5 V.
   2. Cắm VCC vào cột **V** của đế S-V-G → LCD tắt hẳn, Serial dừng sau dòng `Booting` (không có `[TV1]`). Nguyên nhân: cột V của đế chỉ có điện khi cấp nguồn jack DC; LCD không có nguồn nên chip PCF8574 kéo SDA/SCL xuống, ESP32 kẹt ở `lcd.init()`. Sửa: cắm VCC vào cột **S** của hàng **VIN** (chân cuối cột trái, cạnh USB) → Serial chạy lại bình thường.
   3. LCD hiện ký tự rác 1 dòng: bật nguồn LCD khi ESP32 đang chạy → lệch nhịp giao tiếp 4 bit. Sửa: reset ESP32 khi LCD đã có điện (rút USB → đổi dây → cắm USB).
-  4. Sau reset, chữ rất mờ dù vặn hết biến trở. Thử chương trình riêng in `HELLO LCD 1602` (ACK 0x27 đều) → vẫn mờ ⇒ không phải lỗi code. Nguyên nhân thật: dây **GND** của LCD cắm chưa đúng chỗ (mass kém). Chuyển dây GND vào chân **GND ngay dưới D13** (cột trái: D13 → GND → VIN) → chữ rõ ngay.
-  - **B3 XONG:** VCC → VIN, GND → GND (dưới D13), SDA → 21, SCL → 22, địa chỉ 0x27 giữ nguyên, không cần đổi `config.h`.
+  4. Sau reset, chữ rất mờ dù vặn hết biến trở. Thử chương trình riêng in `HELLO LCD 1602` (ACK 0x27 đều) → vẫn mờ ⇒ không phải lỗi code. Nguyên nhân: dây **VCC** của LCD cắm vào chân chưa đủ 5 V. Chuyển VCC sang chân **ngay dưới D13 ở cột trái** → chữ rõ ngay. GND vẫn ở cột phải. [ĐÃ KIỂM] Dũng đọc nhãn: đế có **khối nguồn 2×2** cạnh D13: 2 chân **5V** (hàng trên, cạnh D13) + 2 chân **3.3V** (hàng dưới); khối này có điện khi chỉ cắm USB. [SUY RA] chân cắm cũ cho điện áp thấp hơn 5 V.
+  - **B3 XONG:** VCC → chân **5V** của khối nguồn 2×2 cạnh D13, GND → GND cột phải, SDA → 21, SCL → 22, địa chỉ 0x27 giữ nguyên, không cần đổi `config.h`.
   - Bài học: trên đế S-V-G, cột S nối thẳng chân ESP32; cột V/G là nguồn riêng của đế (cần jack DC). Rút USB trước khi đổi dây.
   - Hạn chế ghi nhận: LCD chạy 5 V nên trở kéo lên I2C kéo SDA/SCL lên ~5 V, vượt mức 3.3 V của ESP32; demo chấp nhận được (trở 4.7 kΩ, dòng nhỏ), chuẩn là dùng mạch chuyển mức logic.
+- **B4 — DHT22 — XONG (2026-12-09) [ĐÃ KIỂM]:** VCC → chân 3.3V khối nguồn 2×2, GND → GND, DATA → D4.
+  Serial: `[TV1][SENS] T=27.8C H=78%` đều đặn mỗi 2 s, hết dòng `WARN Doc DHT22 that bai`.
+  `L` nhảy lung tung 0–100 % (raw 0…4095) là bình thường vì GPIO34 chưa nối LDR (chân thả nổi) — sẽ hết ở B5.
+  Ghi chú: cắm lại USB vào cổng khác thì Windows đổi CH340 từ COM5 sang **COM6** → nạp code dùng `--upload-port COM6` (hoặc để PlatformIO tự dò).
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 

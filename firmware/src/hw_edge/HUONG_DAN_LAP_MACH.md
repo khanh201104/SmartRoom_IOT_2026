@@ -17,8 +17,8 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 - [x] B0. Chuẩn bị đồ & dụng cụ
 - [x] B1. Nạp code vào ESP32 trần (COM5, 2026-12-09)
 - [x] B2. Nguồn & dây GND chung trên breadboard
-- [x] B3. LCD 1602 I2C (VCC → VIN, GND → GND dưới D13; xem WORKLOG bước 8)
-- [ ] B4. DHT22
+- [x] B3. LCD 1602 I2C (VCC → chân 5V khối nguồn 2×2 cạnh D13, GND → GND cột phải; xem WORKLOG bước 8)
+- [x] B4. DHT22 (T=27.8C H=78%)
 - [ ] B5. LDR
 - [ ] B6. PIR
 - [ ] B7. 2 nút bấm
@@ -29,6 +29,8 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 ---
 
 ## Bảng nối dây tổng (tra nhanh)
+
+> **Nguồn trên đế của nhóm:** khối 2×2 cạnh D13 — 2 chân **5V** (hàng trên) và 2 chân **3.3V** (hàng dưới), có điện khi cắm USB. Lấy 5 V / 3.3 V cho module ở đây. Cột V của hàng S-V-G chỉ có điện khi cắm jack DC.
 
 | Module | Chân module → ESP32 | Nguồn |
 |---|---|---|
@@ -102,7 +104,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
    Chat: *"B3 cần quét I2C"* — mình tạo project quét địa chỉ riêng (không đụng code nhóm).
    `LCD_I2C_ADDR` nằm trong `config.h` (file khóa cứng) nên nếu phải đổi thì cần báo nhóm.
 5. Kinh nghiệm thực tế (2026-12-09): cấp 3.3 V → không có chữ; cắm cột **V** của đế (không có jack DC) → LCD tắt, ESP32 kẹt;
-   ký tự rác → reset ESP32 sau khi LCD có điện; chữ mờ dù vặn biến trở → dây **GND** chưa cắm đúng chân GND (dùng GND ngay dưới D13).
+   ký tự rác → reset ESP32 sau khi LCD có điện; chữ mờ dù vặn biến trở → VCC chưa đủ 5 V, chuyển VCC sang chân **5V** của khối nguồn 2×2 cạnh D13.
 
 **Video:** [LCD 1602 I2C với ESP32](https://www.youtube.com/results?search_query=ESP32+LCD+1602+I2C+tutorial) ·
 [Chỉnh độ tương phản LCD I2C](https://www.youtube.com/results?search_query=LCD+I2C+no+text+adjust+contrast+potentiometer) ·
