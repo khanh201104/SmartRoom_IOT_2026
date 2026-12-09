@@ -21,7 +21,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 - [x] B4. DHT22 (T=27.8C H=78%)
 - [x] B5. LDR (đúng chiều: che 21 %, rọi 93 %)
 - [x] B6. PIR (luật 1: che LDR + vẫy → D:ON)
-- [ ] B7. 2 nút bấm
+- [x] B7. 2 nút bấm
 - [ ] B8. Relay + LED (Đèn, Quạt)
 - [ ] B9. Còi
 - [ ] B10. Chạy lại TC0–TC6 trên mạch thật & chụp ảnh

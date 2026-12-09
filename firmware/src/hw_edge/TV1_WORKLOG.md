@@ -13,7 +13,7 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON); tiếp theo B7 nút |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; tiếp theo B8 relay + LED |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
 **Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
@@ -316,6 +316,10 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
   Sự cố 1: vừa cắm PIR thì Windows mất CH340 (USB ngắt) → rút ra kiểm tra dây, cắm lại thì board chạy bình thường. [SUY RA] chạm/chập dây nguồn lúc cắm.
   Sự cố 2: `M=1` liên tục kể cả khi ngồi yên; code đọc thẳng `digitalRead(27)` mỗi vòng, không chốt giá trị → lỗi ở chỉnh PIR. Sau khi Dũng chỉnh lại PIR (biến trở Time/Sensitivity, chờ ổn định) → `M=0` khi yên, `M=1` khi vẫy.
   **Luật 1 trên mạch thật:** che LDR (`L=29–31 %` < 40 %) + vẫy tay (`M=1`) → LCD `D:ON`. Luật 1 không in log Serial riêng (chỉ LUAT4 và nút có log) → kiểm bằng LCD.
+- **B7 — 2 nút bấm — XONG (2026-12-09) [ĐÃ KIỂM]:** nút 1: D32 ↔ cột G; nút 2: D33 ↔ cột G (2 chân chéo của nút 4 chân, `INPUT_PULLUP`, không trở ngoài).
+  Bấm nút 1 → LCD `D:ON`; bấm ngắn nút 2 → LCD `Q:ON` (nhiệt 28.4 °C < 32 °C nên chắc chắn do nút, không phải luật 2); giữ nút 2 → Serial `[TV1][BTN2] Giu 2s -> Tat coi`.
+  Còi chưa lắp nên lệnh tắt còi chỉ thấy qua log; LCD không có ô trạng thái còi. Kiểm hiệu lực thật ở B9 (luật 4).
+  Log lạ của TV2 trong lúc test: `wifi:sta is connecting, cannot set config` và `LittleFS (100/100)` — do `secrets.h` còn SSID mẫu, bộ đệm offline đầy → đè gói cũ; không thuộc phần TV1.
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 
