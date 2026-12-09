@@ -20,7 +20,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 - [x] B3. LCD 1602 I2C (VCC → chân 5V khối nguồn 2×2 cạnh D13, GND → GND cột phải; xem WORKLOG bước 8)
 - [x] B4. DHT22 (T=27.8C H=78%)
 - [x] B5. LDR (đúng chiều: che 21 %, rọi 93 %)
-- [ ] B6. PIR
+- [x] B6. PIR (luật 1: che LDR + vẫy → D:ON)
 - [ ] B7. 2 nút bấm
 - [ ] B8. Relay + LED (Đèn, Quạt)
 - [ ] B9. Còi
@@ -140,7 +140,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
    - Jumper chế độ: đặt **H (repeat trigger)** nếu có.
 3. Sau khi cấp điện **đợi 30–60 s** cho PIR ổn định (giai đoạn này nó báo bừa, là bình thường).
 4. **Kết quả đúng:** đứng yên/ra khỏi tầm → `M=0`; vẫy tay → `M=1`.
-5. Kiểm luật 1: che LDR cho tối + vẫy tay → LCD `D:ON`.
+5. Kiểm luật 1: che LDR cho tối + vẫy tay → LCD `D:ON` (luật 1 không in log Serial, nhìn LCD).
 
 **Lỗi hay gặp:** `M` luôn bằng 1 → chưa đợi đủ thời gian ổn định, hoặc biến trở Time đang vặn quá lớn.
 

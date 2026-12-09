@@ -13,7 +13,7 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR; tiếp theo B6 PIR |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON); tiếp theo B7 nút |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
 **Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
@@ -312,6 +312,10 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
   Module này: sáng → raw thấp, tối → raw cao; code đảo lại thành % sáng. Che tay chưa xuống 0 % vì tay không kín hẳn, vẫn dưới ngưỡng tối 40 % nên luật 1 dùng được.
   Sự cố: thiếu chân GND trên đế nên tạm rút GND của DHT22 → DHT22 báo `WARN` lại. Sửa: dùng cột **G** của hàng S-V-G (luôn nối GND, kể cả khi chỉ cắm USB) → cả hai chạy.
   Kế hoạch nguồn cho B6–B9: khối 2×2 chỉ có 2 chân 5V + 2 chân 3.3V, không đủ cho 3 module mỗi loại → kéo ra thanh nguồn breadboard (thanh 3V3: DHT22/LDR/còi; thanh 5V: LCD/PIR/relay).
+- **B6 — PIR HC-SR501 — XONG (2026-12-09) [ĐÃ KIỂM]:** VCC → chân 5V khối nguồn 2×2, GND → cột G, OUT → D27.
+  Sự cố 1: vừa cắm PIR thì Windows mất CH340 (USB ngắt) → rút ra kiểm tra dây, cắm lại thì board chạy bình thường. [SUY RA] chạm/chập dây nguồn lúc cắm.
+  Sự cố 2: `M=1` liên tục kể cả khi ngồi yên; code đọc thẳng `digitalRead(27)` mỗi vòng, không chốt giá trị → lỗi ở chỉnh PIR. Sau khi Dũng chỉnh lại PIR (biến trở Time/Sensitivity, chờ ổn định) → `M=0` khi yên, `M=1` khi vẫy.
+  **Luật 1 trên mạch thật:** che LDR (`L=29–31 %` < 40 %) + vẫy tay (`M=1`) → LCD `D:ON`. Luật 1 không in log Serial riêng (chỉ LUAT4 và nút có log) → kiểm bằng LCD.
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 
