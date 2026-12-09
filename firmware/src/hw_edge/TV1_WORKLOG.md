@@ -4,7 +4,7 @@
 > Mục đích: ghi lại từng bước làm, lý do kỹ thuật, lỗi gặp phải và cách sửa — dùng để ôn và trả lời khi bảo vệ đồ án.
 > Nhánh: `feat/tv1-hw-edge` → PR vào `dev` (TV 3 duyệt).
 
-## Trạng thái hiện tại (cập nhật 2026-12-08)
+## Trạng thái hiện tại (cập nhật 2026-12-09)
 
 | Bước | Trạng thái |
 |---|---|
@@ -13,10 +13,10 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | ⬜ Chờ đồ về |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md), đang lắp |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
-**Việc tiếp theo:** chờ TV 3 duyệt PR #2 → tích hợp với TV2/TV3/TV4 (TC7) → lắp mạch thật. Hạn demo: thứ Năm 17/12/2026.
+**Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
 
 Ký hiệu bằng chứng: **[ĐÃ KIỂM]** = đã chạy/đọc thấy; **[SUY RA]** = suy luận từ bằng chứng; **[CHƯA KIỂM]** = chưa chạy được.
 
@@ -286,6 +286,11 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 - Quy đổi lux → L% (≈ 10 lux → 17 %, ranh giới ≈ 55 lux) là **[SUY RA]** từ mô hình LDR Wokwi (RL10 = 50 kΩ, gamma 0.7, trở 10 kΩ); kiểm lại bằng số `L=` trong Serial.
 
 ---
+
+### Bước 8 — Lắp mạch thật — ĐANG LÀM (bắt đầu 2026-12-09)
+- Phần cứng đã về. Viết `HUONG_DAN_LAP_MACH.md`: 11 bước B0–B10, mỗi lần thêm một module (nạp code ESP32 trần → nguồn/GND → LCD → DHT22 → LDR → PIR → nút → relay+LED → còi → chạy lại TC0–TC6), mỗi bước có cách nối, log Serial đúng, lỗi hay gặp, link tìm video YouTube.
+- Lý do thêm từng module: lỗi xuất hiện ngay sau module vừa thêm thì khoanh vùng được nguyên nhân.
+- Log Serial trong hướng dẫn lấy từ code thật (`[TV1][SENS]`, `[TV1][BTN1]`, `[TV1][LUAT4]`...) **[ĐÃ KIỂM]** bằng đọc code; kết quả trên mạch thật **[CHƯA KIỂM]**.
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 
