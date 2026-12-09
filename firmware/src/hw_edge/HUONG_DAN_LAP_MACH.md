@@ -14,10 +14,10 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 
 ## Tiến độ (đánh dấu `[x]` khi xong)
 
-- [ ] B0. Chuẩn bị đồ & dụng cụ
-- [ ] B1. Nạp code vào ESP32 trần
-- [ ] B2. Nguồn & dây GND chung trên breadboard
-- [ ] B3. LCD 1602 I2C
+- [x] B0. Chuẩn bị đồ & dụng cụ
+- [x] B1. Nạp code vào ESP32 trần (COM5, 2026-12-09)
+- [x] B2. Nguồn & dây GND chung trên breadboard
+- [x] B3. LCD 1602 I2C (VCC → VIN, GND → GND dưới D13; xem WORKLOG bước 8)
 - [ ] B4. DHT22
 - [ ] B5. LDR
 - [ ] B6. PIR
@@ -101,6 +101,8 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 4. Vặn biến trở rồi vẫn không có chữ → địa chỉ I2C có thể là **0x3F** chứ không phải 0x27.
    Chat: *"B3 cần quét I2C"* — mình tạo project quét địa chỉ riêng (không đụng code nhóm).
    `LCD_I2C_ADDR` nằm trong `config.h` (file khóa cứng) nên nếu phải đổi thì cần báo nhóm.
+5. Kinh nghiệm thực tế (2026-12-09): cấp 3.3 V → không có chữ; cắm cột **V** của đế (không có jack DC) → LCD tắt, ESP32 kẹt;
+   ký tự rác → reset ESP32 sau khi LCD có điện; chữ mờ dù vặn biến trở → dây **GND** chưa cắm đúng chân GND (dùng GND ngay dưới D13).
 
 **Video:** [LCD 1602 I2C với ESP32](https://www.youtube.com/results?search_query=ESP32+LCD+1602+I2C+tutorial) ·
 [Chỉnh độ tương phản LCD I2C](https://www.youtube.com/results?search_query=LCD+I2C+no+text+adjust+contrast+potentiometer) ·
