@@ -13,7 +13,7 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; tiếp theo B8 relay + LED |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; ✅ B8 relay + LED; tiếp theo B9 còi |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
 **Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
@@ -320,6 +320,17 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
   Bấm nút 1 → LCD `D:ON`; bấm ngắn nút 2 → LCD `Q:ON` (nhiệt 28.4 °C < 32 °C nên chắc chắn do nút, không phải luật 2); giữ nút 2 → Serial `[TV1][BTN2] Giu 2s -> Tat coi`.
   Còi chưa lắp nên lệnh tắt còi chỉ thấy qua log; LCD không có ô trạng thái còi. Kiểm hiệu lực thật ở B9 (luật 4).
   Log lạ của TV2 trong lúc test: `wifi:sta is connecting, cannot set config` và `LittleFS (100/100)` — do `secrets.h` còn SSID mẫu, bộ đệm offline đầy → đè gói cũ; không thuộc phần TV1.
+- **B8 — Relay + LED — XONG (2026-12-10) [ĐÃ KIỂM]:**
+  Nối: D26 → a20 (IN1 + LED xanh lá, Đèn), D25 → a25 (IN2 + LED đỏ, Quạt); relay loại *2 Relay Module High/Low Level Trigger*, chân điều khiển là cầu đấu vít.
+  Hiện tượng: (1) mỗi lần mở cổng Serial (ESP32 reset) thì cả mạch tắt, Windows mất CH340, phải rút cắm lại; (2) sau khi nối chặt relay vào 5V, LCD nhấp nháy `SmartRoom Mini` liên tục.
+  Serial xác nhận vòng lặp: `[TV1] hw_edge san sang` → `E BOD: Brownout detector was triggered` → `rst:0x3 (SW_RESET)` → `Booting` ... lặp lại.
+  Phân tích: lỗi xảy ra ngay sau `hw_init`, đúng lúc `net_init` bật Wi-Fi (dòng đỉnh vài trăm mA). Cổng USB laptop phải nuôi ESP32 + Wi-Fi + LCD + PIR + 2 cuộn relay → điện áp sụt dưới ngưỡng brownout → ESP32 tự reset; nặng hơn thì laptop ngắt cổng USB (quá dòng).
+  Hướng sửa: cấp **nguồn 5 V riêng** cho relay (+ PIR), GND nối chung với ESP32. Không tắt brownout detector — chỉ che triệu chứng, ESP32 chạy dưới áp sẽ treo/hỏng flash.
+  Kết quả xử lý: chuyển cáp sang cổng USB laptop khác (cổng từng chạy ổn ở B4–B7) → hết brownout, kể cả khi relay đã cấp DC+. [SUY RA] cổng cũ cấp dòng yếu hơn. Vẫn khuyến nghị nguồn 5 V riêng khi demo cho chắc.
+  Lỗi 2 — relay không phản ứng, đèn nguồn relay tắt: dây cắm vào **lỗ trên đầu vít** của cầu đấu (lỗ cho tua vít, không có kẹp). Sửa: nới vít, luồn dây vào **lỗ mặt bên**, vặn chặt.
+  Lỗi 3 — LED và relay cùng không chạy dù LCD `D:ON Q:ON`: **thanh nguồn breadboard chưa có 5 V** (dây 5V từ khối 2×2 chưa nối sang hàng +). Dấu hiệu nhận ra: mọi thứ dùng chung thanh nguồn cùng chết. Sửa: cấp 5 V vào hàng + breadboard.
+  Lỗi 4 — LED đỏ không sáng dù relay 2 tách: **LED hỏng**, thay LED khác → sáng.
+  Kết quả cuối: `D:ON` → relay 1 tách + LED xanh lá sáng; `Q:ON` → relay 2 tách + LED đỏ sáng. Jumper H khớp `RELAY_ON_LEVEL HIGH`, không phải sửa code.
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 

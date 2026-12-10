@@ -22,7 +22,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 - [x] B5. LDR (đúng chiều: che 21 %, rọi 93 %)
 - [x] B6. PIR (luật 1: che LDR + vẫy → D:ON)
 - [x] B7. 2 nút bấm
-- [ ] B8. Relay + LED (Đèn, Quạt)
+- [x] B8. Relay + LED (Đèn, Quạt)
 - [ ] B9. Còi
 - [ ] B10. Chạy lại TC0–TC6 trên mạch thật & chụp ảnh
 
@@ -163,6 +163,10 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 [ESP32 INPUT_PULLUP button](https://www.youtube.com/results?search_query=ESP32+push+button+INPUT_PULLUP)
 
 ## B8. Relay 2 kênh + LED (Đèn, Quạt)
+
+> **Kinh nghiệm thực tế (2026-12-10):** (1) dây phải luồn vào **lỗ mặt bên** cầu đấu vít rồi vặn chặt, không cắm vào lỗ trên đầu vít;
+> (2) nhớ cấp **5 V vào thanh nguồn breadboard**; (3) LCD nhấp nháy `SmartRoom Mini` + Serial `Brownout detector was triggered` → nguồn USB yếu: đổi cổng USB hoặc cấp 5 V riêng;
+> (4) relay tách mà LED không sáng → thử LED ở hàng +, không sáng thì thay LED.
 
 1. Relay: VCC → **VIN (5 V)**, GND → GND, IN1 → **26**, IN2 → **25**. Jumper chọn mức kích đặt **H**.
    (Nếu module có thêm jumper `JD-VCC`/`VCC`, giữ nguyên jumper nối 2 chân đó.)
