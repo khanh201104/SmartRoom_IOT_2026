@@ -16,7 +16,32 @@
 | 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; ✅ B8 relay + LED, ✅ B9 còi (luật 4 chờ nguồn nóng); 🔄 B10: 6 ảnh mạch thật + Serial; TC2/TC3/TC4/TC6 quay video |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
-**Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
+**Việc tiếp theo:** xem mục "Việc còn lại đến khi hoàn thành" ngay dưới. Hạn demo: thứ Năm 17/12/2026.
+
+### Việc còn lại đến khi hoàn thành (lập 2026-12-10)
+
+**A. TV1 tự làm được — xong trước Thứ Bảy 12/12**
+- [ ] A1. Quay video demo TC2 (che LDR + vẫy → đèn bật; ra khỏi tầm PIR 60 s → tắt; phòng sáng + vẫy → không bật) và TC3 (đang bật, bấm nút 1 tắt, vẫy tiếp → không tự bật lại). Chụp kèm 3–4 khung hình chính → `screenshots/real_*.jpg`.
+- [ ] A2. Mượn máy sấy → TC4 (quạt bật > 32 °C, giữ bật 30–32 °C, tắt < 30 °C) và TC6 (> 38 °C còi + quạt, giữ nút 2 tắt còi, ≤ 35 °C hết quá nhiệt). Video + ảnh + ảnh Serial `[LUAT4]`.
+- [ ] A3. Cấp **nguồn 5 V riêng** cho relay + PIR (adapter jack DC của đế hoặc củ sạc), GND chung. Bắt buộc trước khi chạy liên tục 24–72 h — USB laptop đã gây brownout ở B8 và laptop ngủ sẽ cắt nguồn.
+- [ ] A4. Cố định mạch: dán nhãn thanh 5V/3V3, gom dây, kiểm vít cầu đấu relay; chụp lại ảnh toàn mạch gọn để vào báo cáo.
+- [ ] A5. Vẽ **sơ đồ đấu nối mạch thật** (khác `diagram.json` ở nguồn: khối 2×2 của đế, 2 thanh nguồn breadboard) cho mục "Sơ đồ kết nối" của báo cáo.
+- [ ] A6. Gửi TV 3 nội dung phần TV1 cho `docs/testing/test_results_and_error_log.md` (Error Log: LCD 3.3 V, cột V của đế, ký tự rác, PIR M=1, brownout, cầu đấu vít, thanh nguồn chưa có 5 V, LED hỏng) — `docs/` là của TV 3, TV1 không tự sửa.
+
+**B. Tích hợp — phụ thuộc TV 2 / TV 3, mục tiêu 12–14/12**
+- [ ] B1. Theo dõi PR #2 (`feat/tv1-hw-edge` → `dev`): TV 3 duyệt + merge; sửa nếu có góp ý.
+- [ ] B2. Nhận từ TV 2/TV 3: WiFi thật, địa chỉ ThingsBoard, access token, `ca_cert.h` → điền `secrets.h` (không commit), nạp mạch → LCD hiện `ONL`, Serial MQTTS kết nối OK.
+- [ ] B3. Kiểm 2 chiều: telemetry lên ThingsBoard mỗi 5 s; bấm nút/luật đổi trạng thái → Client Attributes `light_on/fan_on/source` cập nhật ngay (`state_dirty`); RPC từ Web `setLight`, `setFan`, `setAutoMode`, `silenceBuzzer` → relay/LED phản hồi, `source = "remote"`.
+- [ ] B4. TC7 — luật 3 chống trộm: Web bật `setAwayMode` + vẫy tay → còi kêu + Alarm `CRITICAL`; luật 4 → Alarm `MAJOR`, tự Clear khi ≤ 35 °C.
+- [ ] B5. Ngưỡng từ Web (Shared Attributes `temp_fan_on/temp_fan_off/temp_alarm/light_th/timeout_s`) → mạch đổi hành vi theo (ví dụ hạ `temp_alarm` để demo luật 4 không cần máy sấy).
+- [ ] B6. Kịch bản mất mạng: tắt WiFi → LCD `OFF`, 4 luật vẫn chạy, Serial đệm LittleFS → bật lại WiFi → gửi bù, LCD `ONL`.
+- [ ] B7. Chạy liên tục **24–72 h** (cần A3) để TV 3 chạy `reliability_summary.py` lấy số liệu Mục #12. Phải bắt đầu **muộn nhất 14/12**.
+
+**C. Chuẩn bị bảo vệ — 15–16/12**
+- [ ] C1. Gửi TV 4 nội dung slide phần TV1 (~2,5 phút): phần cứng + bảng chân, 4 luật biên, ảnh/video mạch thật, 2–3 lỗi tiêu biểu & cách sửa.
+- [ ] C2. Ôn §6 "Câu hỏi dự kiến khi bảo vệ" + §2 lý do chọn chân.
+- [ ] C3. Tổng duyệt demo với cả nhóm; mang theo nguồn 5 V riêng, cáp USB dự phòng, dây dự phòng, LED dự phòng (đã từng hỏng 1 LED đỏ).
+- [ ] C4. Sau khi merge: cập nhật bảng trạng thái, commit cuối `[TV1] ...`.
 
 Ký hiệu bằng chứng: **[ĐÃ KIỂM]** = đã chạy/đọc thấy; **[SUY RA]** = suy luận từ bằng chứng; **[CHƯA KIỂM]** = chưa chạy được.
 
