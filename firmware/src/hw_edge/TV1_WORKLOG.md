@@ -13,7 +13,7 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; ✅ B8 relay + LED, ✅ B9 còi (luật 4 chờ nguồn nóng); tiếp theo B10 chạy lại TC0–TC6 |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; ✅ B8 relay + LED, ✅ B9 còi (luật 4 chờ nguồn nóng); 🔄 B10: 5 ảnh mạch thật, thiếu ảnh Serial + TC2/TC3/TC4/TC6 |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
 **Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
@@ -334,6 +334,12 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 - **B9 — Còi — PHẦN CỨNG XONG (2026-12-10), luật 4 CHƯA KIỂM:** VCC → thanh **3V3** breadboard (kéo từ chân 3.3V khối 2×2, LDR chuyển sang cùng thanh), GND → hàng −, I/O → D18.
   [ĐÃ KIỂM] Rút I/O chạm GND → còi kêu ⇒ module kích mức THẤP, khớp code (`LOW` = kêu, khởi động đặt `HIGH`).
   [CHƯA KIỂM] Luật 4 (T > 38 °C → còi + quạt, giữ nút 2 tắt còi): chưa có máy sấy/nguồn nóng; làm cùng TC6 ở B10.
+- **B10 — Chạy lại TC trên mạch thật — ĐANG LÀM (2026-12-10):** đã có 5 ảnh trong `firmware/wokwi/screenshots/`:
+  `real_01_toan_mach.jpg` (toàn mạch: ESP32 + đế, breadboard, relay 2 kênh, LCD, DHT22, LDR, PIR, còi, 2 nút, 2 LED);
+  `real_02_lcd_tat_ca_off.jpg` (TC0: `D:OFF Q:OFF OFF`); `real_03_lcd_doc_cam_bien.jpg` (TC1: `T:28.1 H:55 L:48`);
+  `real_07_btn1_den_on_led_xanh.jpg` (`D:ON` khi `L:50` > 40 % ⇒ do nút 1, không phải luật 1; LED xanh sáng);
+  `real_11_btn2_quat_on_led_do.jpg` (TC5: `Q:ON`, LED đỏ sáng).
+  Còn thiếu: ảnh Serial (TC0/TC1/TC3/TC5), TC2 luật 1 (phòng tối + vẫy → bật, chờ 60 s → tắt), TC3 override, TC4 & TC6 (cần nguồn nóng).
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 
