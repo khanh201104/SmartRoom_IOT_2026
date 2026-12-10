@@ -13,7 +13,7 @@
 | 2–5. Code `actuators` / `auto_edge` / `sensors` / `lcd_display` | ✅ Xong, test logic trên PC 34/34 pass, đã push |
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
-| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; ✅ B8 relay + LED; tiếp theo B9 còi |
+| 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; ✅ B8 relay + LED, ✅ B9 còi (luật 4 chờ nguồn nóng); tiếp theo B10 chạy lại TC0–TC6 |
 | 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
 
 **Việc tiếp theo:** lắp mạch thật theo `HUONG_DAN_LAP_MACH.md` (B1 → B10); song song chờ TV 3 duyệt PR #2 → tích hợp (TC7). Hạn demo: thứ Năm 17/12/2026.
@@ -331,6 +331,9 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
   Lỗi 3 — LED và relay cùng không chạy dù LCD `D:ON Q:ON`: **thanh nguồn breadboard chưa có 5 V** (dây 5V từ khối 2×2 chưa nối sang hàng +). Dấu hiệu nhận ra: mọi thứ dùng chung thanh nguồn cùng chết. Sửa: cấp 5 V vào hàng + breadboard.
   Lỗi 4 — LED đỏ không sáng dù relay 2 tách: **LED hỏng**, thay LED khác → sáng.
   Kết quả cuối: `D:ON` → relay 1 tách + LED xanh lá sáng; `Q:ON` → relay 2 tách + LED đỏ sáng. Jumper H khớp `RELAY_ON_LEVEL HIGH`, không phải sửa code.
+- **B9 — Còi — PHẦN CỨNG XONG (2026-12-10), luật 4 CHƯA KIỂM:** VCC → thanh **3V3** breadboard (kéo từ chân 3.3V khối 2×2, LDR chuyển sang cùng thanh), GND → hàng −, I/O → D18.
+  [ĐÃ KIỂM] Rút I/O chạm GND → còi kêu ⇒ module kích mức THẤP, khớp code (`LOW` = kêu, khởi động đặt `HIGH`).
+  [CHƯA KIỂM] Luật 4 (T > 38 °C → còi + quạt, giữ nút 2 tắt còi): chưa có máy sấy/nguồn nóng; làm cùng TC6 ở B10.
 
 ## 6. Câu hỏi dự kiến khi bảo vệ
 

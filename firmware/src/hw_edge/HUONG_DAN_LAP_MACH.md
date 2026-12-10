@@ -23,7 +23,7 @@ Mỗi lần chỉ thêm **một** module, kiểm xong mới thêm module tiếp 
 - [x] B6. PIR (luật 1: che LDR + vẫy → D:ON)
 - [x] B7. 2 nút bấm
 - [x] B8. Relay + LED (Đèn, Quạt)
-- [ ] B9. Còi
+- [x] B9. Còi (I/O chạm GND kêu; luật 4 chờ máy sấy, làm ở TC6)
 - [ ] B10. Chạy lại TC0–TC6 trên mạch thật & chụp ảnh
 
 ---
