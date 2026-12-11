@@ -154,8 +154,8 @@
         "singletonMode": false,
         "configuration": {
           "scriptLang": "JS",
-          "jsScript": "return typeof msg.temp === 'number' && msg.temp > 38;",
-          "tbelScript": "return typeof msg.temp === 'number' && msg.temp > 38;"
+          "jsScript": "var th = Number(metadata.ss_temp_alarm); if (!isFinite(th)) { th = 38; } return typeof msg.temp === 'number' && msg.temp > th;",
+          "tbelScript": "var th = (metadata.ss_temp_alarm != null) ? Double.parseDouble(metadata.ss_temp_alarm) : 38.0; return msg.temp != null && msg.temp > th;"
         },
         "additionalInfo": {
           "description": "Check Overheat (>38C)",
@@ -195,8 +195,8 @@
         "singletonMode": false,
         "configuration": {
           "scriptLang": "JS",
-          "jsScript": "return typeof msg.temp === 'number' && msg.temp <= 35;",
-          "tbelScript": "return typeof msg.temp === 'number' && msg.temp <= 35;"
+          "jsScript": "var th = Number(metadata.ss_temp_alarm); if (!isFinite(th)) { th = 38; } return typeof msg.temp === 'number' && msg.temp <= (th - 3);",
+          "tbelScript": "var th = (metadata.ss_temp_alarm != null) ? Double.parseDouble(metadata.ss_temp_alarm) : 38.0; return msg.temp != null && msg.temp <= (th - 3.0);"
         },
         "additionalInfo": {
           "description": "Check Safe Temp (<=35C)",
@@ -231,7 +231,9 @@
           "clientAttributeNames": [
             "away_mode"
           ],
-          "sharedAttributeNames": [],
+          "sharedAttributeNames": [
+            "temp_alarm"
+          ],
           "serverAttributeNames": [],
           "latestTsKeyNames": [],
           "tellFailureIfAbsent": false,
@@ -321,12 +323,12 @@
     "connections": [
       {
         "fromIndex": 0,
-        "toIndex": 9,
+        "toIndex": 13,
         "type": "Success"
       },
       {
-        "fromIndex": 0,
-        "toIndex": 13,
+        "fromIndex": 13,
+        "toIndex": 9,
         "type": "Success"
       },
       {

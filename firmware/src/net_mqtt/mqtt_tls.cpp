@@ -174,6 +174,7 @@ static void mqtt_try_connect() {
         int rc = g_mqtt.state();
         char tls_err[100] = "-";
         g_tls_client.lastError(tls_err, sizeof(tls_err));
+        g_last_try_ms = millis();                                   // Tinh thoi gian cho tu luc that bai
         g_wait_ms = g_backoff_ms;                                   // Exponential Backoff:
         g_backoff_ms = min(g_backoff_ms * 2UL, BACKOFF_MAX_MS);     // 2s -> 4s -> 8s -> 16s -> 30s
         Serial.printf("[TV2][MQTTS] That bai rc=%d (%s) | TLS: %s | thu lai sau %lus\n",
@@ -296,6 +297,7 @@ void net_init(SystemContext* ctx) {
 static unsigned long g_last_telemetry_ms = 0;
 static unsigned long g_last_attr_ms = 0;
 static bool g_prev_online = false;
+static int g_prev_buffered = 0;
 
 void net_loop() {
     if (!g_ctx_net || !g_in_q || !g_out_q) return;
@@ -304,12 +306,14 @@ void net_loop() {
 
     // 0. Cap nhat co ONLINE/OFFLINE cho LCD (TV 1) va so ban tin dang cho gui bu
     bool online = g_online;
-    if (online && !g_prev_online) {
-        ctx->device.state_dirty = true;   // vua online lai -> dong bo trang thai that len Web ngay
+    int buffered = g_buffered;
+    if ((online && !g_prev_online) || (online && g_prev_buffered > 0 && buffered == 0)) {
+        ctx->device.state_dirty = true;   // vua online lai hoac vua xa bu xong -> dong bo Web ngay
     }
     g_prev_online = online;
+    g_prev_buffered = buffered;
     ctx->device.is_online = online;
-    ctx->device.offline_buffered_count = g_buffered;
+    ctx->device.offline_buffered_count = buffered;
 
     // 1. Ap dung lenh tu Cloud. Chay tren Core 1 nen khong tranh chap voi hw_loop() cua TV 1
     InMsg in;

@@ -20,16 +20,14 @@ export type ControlKey = keyof typeof RPC_METHODS
 const CLIENT_KEYS = [...Object.keys(RPC_METHODS), "fw_ver", "source", "offline_buffered"]
 const CONNECTION_KEYS = ["active", "lastActivityTime"]
 
-const temperature = { min: -20, max: 100, integer: false, unit: "°C" }
 export const THRESHOLDS = {
-  temp_fan_on: { ...temperature, label: "Bật quạt", defaultValue: 32 },
-  temp_fan_off: { ...temperature, label: "Tắt quạt", defaultValue: 30 },
-  temp_alarm: { ...temperature, label: "Quá nhiệt", defaultValue: 38 },
+  temp_fan_on: { min: 20, max: 50, integer: false, unit: "°C", label: "Bật quạt", defaultValue: 32 },
+  temp_fan_off: { min: 15, max: 48, integer: false, unit: "°C", label: "Tắt quạt", defaultValue: 30 },
+  temp_alarm: { min: 30, max: 80, integer: false, unit: "°C", label: "Quá nhiệt", defaultValue: 38 },
   light_th: { min: 0, max: 100, integer: true, unit: "%", label: "Trời tối", defaultValue: 40 },
   timeout_s: {
-    min: 0,
-    // The ESP32 converts seconds to milliseconds in a 32-bit unsigned long.
-    max: Math.floor(0xffffffff / 1000),
+    min: 5,
+    max: 3600,
     integer: true,
     unit: "giây",
     label: "Tắt đèn khi vắng",
@@ -66,8 +64,8 @@ const fullTime = new Intl.DateTimeFormat("vi-VN", {
 const shortTime = new Intl.DateTimeFormat("vi-VN", {
   timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit",
 })
-export const formatTimestamp = (ts: number) => fullTime.format(ts)
-export const formatClock = (ts: number) => shortTime.format(ts)
+export const formatTimestamp = (ts: number) => (Number.isFinite(ts) ? fullTime.format(ts) : "—")
+export const formatClock = (ts: number) => (Number.isFinite(ts) ? shortTime.format(ts) : "")
 
 export function readBoolean(value: unknown) {
   if (value === true || value === "true") return true

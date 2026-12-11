@@ -29,7 +29,11 @@ export default function SensorChart({ points, sensor, label, color }: {
         <YAxis width={42} tickLine={false} axisLine={false} allowDecimals={!isMotion}
           domain={isMotion ? [0, 1] : ["auto", "auto"]}
           tickFormatter={(value: number) => `${displayNumber.format(value)}${axisUnit}`} />
-        <ChartTooltip labelFormatter={(value) => formatTimestamp(Number(value))}
+        <ChartTooltip
+          labelFormatter={(value, payload) => {
+            const ts = Number(payload?.[0]?.payload?.ts ?? value)
+            return Number.isFinite(ts) ? formatTimestamp(ts) : String(value ?? "")
+          }}
           content={<ChartTooltipContent />} />
         <Area dataKey="value" type={isMotion ? "stepAfter" : "linear"}
           fill={`url(#${gradientId})`} stroke="var(--color-value)" strokeWidth={2}
