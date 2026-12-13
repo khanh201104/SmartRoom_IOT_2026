@@ -36,3 +36,8 @@ venv/
 Thumbs.db
 ~$*.docx
 ~$*.pptx
+
+# === Local review notes & runtime secrets ===
+test.md
+*.local.md
+.env.runtime
