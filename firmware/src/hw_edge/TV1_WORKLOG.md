@@ -4,7 +4,7 @@
 > Mục đích: ghi lại từng bước làm, lý do kỹ thuật, lỗi gặp phải và cách sửa — dùng để ôn và trả lời khi bảo vệ đồ án.
 > Nhánh: `feat/tv1-hw-edge` → PR vào `dev` (TV 3 duyệt).
 
-## Trạng thái hiện tại (cập nhật 2026-12-09)
+## Trạng thái hiện tại (cập nhật 2026-12-13)
 
 | Bước | Trạng thái |
 |---|---|
@@ -14,7 +14,8 @@
 | 6. `diagram.json` theo mạch thật | ✅ Viết xong, ⚠️ chưa mở Wokwi kiểm tra tên chân |
 | 7. Kịch bản test 4 luật trên Wokwi + danh sách ảnh `screenshots/` | ✅ TC0–TC6 chạy xong, đủ 14 ảnh; TC7 (luật 3) chờ tích hợp |
 | 8. Lắp mạch thật (checklist từng module, quét địa chỉ I2C LCD) | 🔄 Đã có phần cứng; hướng dẫn B0–B10 ở [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); ✅ B1 nạp code (COM5), ✅ B2–B3 LCD, ✅ B4 DHT22, ✅ B5 LDR, ✅ B6 PIR + luật 1 (D:ON), ✅ B7 nút; ✅ B8 relay + LED, ✅ B9 còi (luật 4 chờ nguồn nóng); 🔄 B10: 6 ảnh mạch thật + Serial; TC2/TC3/TC4/TC6 quay video |
-| 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ Đã mở PR #2 (2026-12-08), chờ TV 3 duyệt + merge |
+| 9. Mở PR `feat/tv1-hw-edge` → `dev` (TV 3 duyệt) | ✅ PR #2 đã merge; 12 commit tài liệu sau đó + hướng dẫn test chưa vào `dev` → mở PR mới sau khi test tích hợp |
+| 10. Test tích hợp mạch thật (code `dev` gồm TV2/TV3/TV4) | 🔄 Đã gộp `dev` vào nhánh TV1, build OK, test logic 34/34; viết [HUONG_DAN_TEST_MACH_THAT.md](HUONG_DAN_TEST_MACH_THAT.md); chờ cắm mạch + `secrets.h`/`ca_cert.h` thật |
 
 **Việc tiếp theo:** xem mục "Việc còn lại đến khi hoàn thành" ngay dưới. Hạn demo: thứ Năm 17/12/2026.
 
@@ -29,7 +30,7 @@
 - [ ] A6. Gửi TV 3 nội dung phần TV1 cho `docs/testing/test_results_and_error_log.md` (Error Log: LCD 3.3 V, cột V của đế, ký tự rác, PIR M=1, brownout, cầu đấu vít, thanh nguồn chưa có 5 V, LED hỏng) — `docs/` là của TV 3, TV1 không tự sửa.
 
 **B. Tích hợp — phụ thuộc TV 2 / TV 3, mục tiêu 12–14/12**
-- [ ] B1. Theo dõi PR #2 (`feat/tv1-hw-edge` → `dev`): TV 3 duyệt + merge; sửa nếu có góp ý.
+- [x] B1. PR #2 đã được TV 3 merge vào `dev` (cùng PR #3 TV2, PR #4 TV4). Gộp `dev` vào nhánh TV1 ngày 13/12.
 - [ ] B2. Nhận từ TV 2/TV 3: WiFi thật, địa chỉ ThingsBoard, access token, `ca_cert.h` → điền `secrets.h` (không commit), nạp mạch → LCD hiện `ONL`, Serial MQTTS kết nối OK.
 - [ ] B3. Kiểm 2 chiều: telemetry lên ThingsBoard mỗi 5 s; bấm nút/luật đổi trạng thái → Client Attributes `light_on/fan_on/source` cập nhật ngay (`state_dirty`); RPC từ Web `setLight`, `setFan`, `setAutoMode`, `silenceBuzzer` → relay/LED phản hồi, `source = "remote"`.
 - [ ] B4. TC7 — luật 3 chống trộm: Web bật `setAwayMode` + vẫy tay → còi kêu + Alarm `CRITICAL`; luật 4 → Alarm `MAJOR`, tự Clear khi ≤ 35 °C.
@@ -367,6 +368,16 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
   `real_12_serial_khoi_dong_nut.png` (Serial thật, đã cắt viền: `Booting` → `hw_edge san sang` → `[SENS]` mỗi 2 s → `[BTN1] Den -> ON` → `[BTN2] Quat -> ON` → `[BTN2] Giu 2s -> Tat coi`; có cả log TV2 chuyển WiFi dự phòng `Hotspot_4G_Du_Phong` và đệm offline 100/100).
   Còn lại (Dũng quay **video demo** thay ảnh, chụp kèm vài khung hình cho báo cáo): TC2 luật 1 (phòng tối + vẫy → bật, chờ 60 s → tắt), TC3 override, TC4 & TC6 (cần nguồn nóng).
 
+### Bước 10 — Lấy code tích hợp & viết hướng dẫn test mạch thật — XONG (2026-12-13)
+
+- **Việc đã làm:** `git fetch` thấy PR #1–#4 đã merge vào `dev`; nhánh TV2/TV3/TV4 không còn commit nào ngoài `dev`. Gộp `origin/dev` vào `feat/tv1-hw-edge` (merge, không xung đột vì TV3 không sửa `hw_edge/`). Sau khi gộp, code `firmware/` trùng `dev`, chỉ khác 3 file tài liệu của TV1. **[ĐÃ KIỂM]**
+- `pio run` trên code `dev`: SUCCESS, RAM 16,1 %, Flash 89,2 % (tăng ~1 % so với trước khi có code mạng). Test logic PC: 34/34 pass. **[ĐÃ KIỂM]**
+- Đọc kiến trúc TV2: task `net_mqtt` chạy Core 0 (WiFi, NTP, TLS, LittleFS) nhưng **không chạm `g_ctx`**; RPC/ngưỡng đi qua hàng đợi FreeRTOS và được áp dụng trong `net_loop()` trên Core 1 → `hw_set_*` của TV1 không bị gọi song song với `hw_loop()`, không cần mutex. **[ĐÃ KIỂM]** (đọc `mqtt_tls.cpp` `net_loop`)
+- Viết [HUONG_DAN_TEST_MACH_THAT.md](HUONG_DAN_TEST_MACH_THAT.md): cắm gì, 2 file cần thêm (`secrets.h`, `ca_cert.h`), test offline TC0–TC6, test online + điện thoại TC7–TC11, bảng lỗi mạng. Sửa dòng log cũ `[TV2][OFFLINE]` → `[TV2][BUF]` trong HUONG_DAN_CHAY.md.
+- **Phát hiện:** `secrets.h` và `ca_cert.h` trên máy vẫn là bản mẫu → hiện chỉ test offline được. Repo **không có app điện thoại riêng**; "test trên điện thoại" = mở dashboard ThingsBoard (`:8080`) hoặc Web React (`npm run dev -- --host`, `:5173`) qua trình duyệt điện thoại cùng mạng. **[ĐÃ KIỂM]**
+- **Lưu ý thiết kế TV2:** khi chưa đồng bộ NTP, bản tin **không** được lưu đệm (`Chua dong bo NTP -> khong luu dem`) vì chưa có mốc giờ thật → TC10 phải làm sau khi đã online ít nhất 1 lần. **[ĐÃ KIỂM]** (đọc code)
+- **Việc kế tiếp:** cắm mạch (COM5) → nạp → TC0–TC6 offline; xin TV3 IP + token + `ca.crt` → TC7–TC11 trên điện thoại.
+
 ## 6. Câu hỏi dự kiến khi bảo vệ
 
 1. **Tại sao LDR phải dùng ADC1?** — Wi-Fi chiếm ADC2 → đọc ADC2 lỗi khi đang kết nối. GPIO34 thuộc ADC1.
@@ -385,6 +396,7 @@ Quy trình: commit nhỏ theo từng phần, message `[TV1] ...` không dấu, c
 14. **Còi kích mức thấp nối trong Wokwi thế nào?** — Chân + lên 3V3, chân − vào GPIO18; GPIO18 = LOW thì có chênh áp → kêu, HIGH thì hai đầu bằng nhau → im.
 15. **An toàn điện?** — Toàn bộ tải 5 V DC, relay có opto cách ly, không nối điện lưới 220 V.
 16. **Người ngồi im làm việc / đang ngủ thì đèn có tắt nhầm, bật lại không?** — Có, đây là giới hạn của PIR: nó đo *chuyển động*, không đo *sự có mặt*; hệ thống coi "có chuyển động trong 60 s gần nhất" là có người. Hiện xử lý bằng: chỉnh `timeout_s` từ Web theo loại phòng (hành lang 60 s, phòng làm việc 5–15 phút), tắt Auto Mode khi đi ngủ. Hướng phát triển ở §7.
+17. **Code mạng của TV2 chạy task trên Core 0, có tranh chấp `g_ctx` với `hw_loop()` không?** — Không. Task Core 0 chỉ lo WiFi/NTP/TLS/LittleFS và không đụng `g_ctx`; lệnh RPC và ngưỡng được đẩy qua hàng đợi FreeRTOS, `net_loop()` lấy ra và gọi `hw_set_*` ngay trên Core 1, cùng luồng với `hw_loop()`. Vì vậy TLS có chặn vài giây thì nút bấm và 4 luật vẫn phản hồi < 0,2 s.
 
 ---
 

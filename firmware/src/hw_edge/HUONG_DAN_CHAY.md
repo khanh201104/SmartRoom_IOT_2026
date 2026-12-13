@@ -2,6 +2,7 @@
 
 Tổng hợp lệnh dùng hằng ngày: nạp code, đọc log, điền WiFi, các bước tích hợp đến khi xong.
 Lắp mạch từng module xem [HUONG_DAN_LAP_MACH.md](HUONG_DAN_LAP_MACH.md); tiến độ xem [TV1_WORKLOG.md](TV1_WORKLOG.md).
+Test trên mạch thật (cắm gì, thêm file gì, kịch bản offline/online + điện thoại): [HUONG_DAN_TEST_MACH_THAT.md](HUONG_DAN_TEST_MACH_THAT.md).
 
 Mọi lệnh chạy trong **PowerShell**, tại thư mục `firmware` của repo:
 
@@ -50,7 +51,9 @@ Phải **tắt monitor (`Ctrl + C`) trước khi nạp code**, vì một cổng 
 | `[TV1][BTN2] Giu 2s -> Tat coi` | Giữ nút 2 ≥ 2 s |
 | `[TV1][LUAT4] Qua nhiet ...` / `Het qua nhiet` | Luật 4 bật / hết (luật 1–3 không in log, nhìn LCD/LED) |
 | `[TV2][WIFI] Dang ket noi toi ...` | Phần mạng (Đạt) đang vào WiFi |
-| `[TV2][OFFLINE] Da luu dem LittleFS (n/100)` | Chưa có mạng/server → lưu tạm, có mạng sẽ gửi bù (đúng thiết kế) |
+| `[TV2][BUF] Mat mang -> luu dem LittleFS (n/100)` | Chưa có mạng/server → lưu tạm, có mạng sẽ gửi bù (đúng thiết kế; chỉ lưu khi đã có giờ NTP) |
+| `[TV2][MQTTS] Ket noi TLS thanh cong ...` | Đã vào ThingsBoard qua cổng 8883, LCD chuyển `ONL` |
+| `[TV2][RPC] setLight(true) -> da ap dung xuong phan cung` | Lệnh từ Web/điện thoại đã đổi GPIO |
 | `E BOD: Brownout detector was triggered` | **Sụt nguồn** → ESP32 tự reset. Đổi cổng USB hoặc cấp 5 V riêng cho relay/PIR |
 
 LCD dòng 2: `D:` đèn, `Q:` quạt, cuối dòng `ONL` = đã kết nối ThingsBoard, `OFF` = chạy offline (Edge Mode).
